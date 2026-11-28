@@ -23,6 +23,7 @@ Locales\frFR.lua
 Core\Init.lua
 Core\Util.lua
 Core\Names.lua
+Core\OptionsPanel.lua
 
 # Modules
 Modules\Characters.lua

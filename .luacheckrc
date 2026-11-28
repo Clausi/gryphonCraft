@@ -54,6 +54,7 @@ read_globals = {
     "Settings",
     "ProfessionsUtil",
     "GameTooltip_Hide",
+    "MinimalSliderWithSteppersMixin",
 
     -- Frames
     "DEFAULT_CHAT_FRAME",
@@ -72,5 +73,6 @@ read_globals = {
     "RED_FONT_COLOR",
     "GRAY_FONT_COLOR",
     "NORMAL_FONT_COLOR",
+    "HIGHLIGHT_FONT_COLOR",
     "QUESTION_MARK_ICON",
 }
