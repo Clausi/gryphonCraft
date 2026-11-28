@@ -5,7 +5,7 @@
 ## Notes-frFR: Améliore la fenêtre de métier standard.
 ## Category: Professions
 ## Author: cklausl
-## Version: 0.1.0
+## Version: 0.1.1
 ## OptionalDeps: Syndicator
 ## SavedVariables: GryphonCraftDB
 ## SavedVariablesPerCharacter: GryphonCraftCharDB
