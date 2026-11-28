@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Options: after the GryphonCraft options page was shown, changing a Blizzard setting such as an
+  action bar could taint Edit Mode (blocked actions, errors in the party frames). The page now uses
+  own controls instead of Blizzard's settings list; the settings search no longer finds it.
+
 ## [0.1.0] - 2026-11-23
 
 First release, for WoW Forever.

@@ -2,72 +2,68 @@ local _, ns = ...
 local L = ns.L
 local Options = ns:RegisterModule("Options")
 
--- Options page in Blizzard's settings (Esc > Options > AddOns > GryphonCraft) as a vertical list.
--- The settings stay in ns.db and ns.charDb; proxy settings read and write them there.
+-- Options page in Blizzard's settings (Esc > Options > AddOns > GryphonCraft), built with own
+-- controls (Core/OptionsPanel.lua explains why). The settings stay in ns.db and ns.charDb; the
+-- controls read and write them through the getters and setters of the modules, so a change takes
+-- effect right away.
 
-local category
+local category, panel
 
--- Proxy setting variables must be unique among all settings of the game and addons.
-local function RegisterProxySetting(variable, varType, name, defaultValue, getValue, setValue)
-    return Settings.RegisterProxySetting(category, "GRYPHONCRAFT_" .. variable, varType, name, defaultValue,
-        getValue, setValue)
-end
-
-local function RegisterSettings()
-    local notifications = RegisterProxySetting("NOTIFICATIONS", Settings.VarType.Boolean,
-        L["OPTIONS_NOTIFICATIONS"], ns.charDefaults.notifications,
+local function AddNotifications()
+    panel:AddHeader(L["OPTIONS_GENERAL_HEADER"])
+    panel:AddCheckbox(L["OPTIONS_NOTIFICATIONS"], L["OPTIONS_NOTIFICATIONS_TOOLTIP"],
         function()
             return ns.charDb.notifications
         end,
         function(value)
             ns.charDb.notifications = value
         end)
-    Settings.CreateCheckbox(category, notifications, L["OPTIONS_NOTIFICATIONS_TOOLTIP"])
+end
 
+-- Shopping list window (Modules/ShoppingListFrame.lua).
+local function AddShoppingList()
     local ShoppingListFrame = ns.modules.ShoppingListFrame
-    local dock = RegisterProxySetting("SHOPPING_LIST_DOCK", Settings.VarType.String,
-        L["OPTIONS_SHOPPING_LIST_DOCK"], ns.defaults.shoppingListDock,
+    panel:AddHeader(L["OPTIONS_SHOPPING_LIST_HEADER"])
+    panel:AddChoice(L["OPTIONS_SHOPPING_LIST_DOCK"], L["OPTIONS_SHOPPING_LIST_DOCK_TOOLTIP"],
+        {
+            { value = ShoppingListFrame.DOCK_RIGHT, text = L["OPTIONS_SHOPPING_LIST_DOCK_RIGHT"] },
+            { value = ShoppingListFrame.DOCK_BOTTOM, text = L["OPTIONS_SHOPPING_LIST_DOCK_BOTTOM"] },
+            { value = ShoppingListFrame.DOCK_NONE, text = L["OPTIONS_SHOPPING_LIST_DOCK_NONE"] },
+        },
         function()
             return ShoppingListFrame:GetDock()
         end,
         function(value)
             ShoppingListFrame:SetDock(value)
         end)
-    local function GetDockOptions()
-        local container = Settings.CreateControlTextContainer()
-        container:Add(ShoppingListFrame.DOCK_RIGHT, L["OPTIONS_SHOPPING_LIST_DOCK_RIGHT"])
-        container:Add(ShoppingListFrame.DOCK_BOTTOM, L["OPTIONS_SHOPPING_LIST_DOCK_BOTTOM"])
-        container:Add(ShoppingListFrame.DOCK_NONE, L["OPTIONS_SHOPPING_LIST_DOCK_NONE"])
-        return container:GetData()
-    end
-    Settings.CreateDropdown(category, dock, GetDockOptions, L["OPTIONS_SHOPPING_LIST_DOCK_TOOLTIP"])
-
-    local openOnLogin = RegisterProxySetting("SHOPPING_LIST_OPEN_ON_LOGIN", Settings.VarType.Boolean,
-        L["OPTIONS_SHOPPING_LIST_OPEN_ON_LOGIN"], ns.defaults.shoppingListOpenOnLogin,
+    panel:AddCheckbox(L["OPTIONS_SHOPPING_LIST_OPEN_ON_LOGIN"], L["OPTIONS_SHOPPING_LIST_OPEN_ON_LOGIN_TOOLTIP"],
         function()
             return ns.db.shoppingListOpenOnLogin
         end,
         function(value)
             ns.db.shoppingListOpenOnLogin = value
         end)
-    Settings.CreateCheckbox(category, openOnLogin, L["OPTIONS_SHOPPING_LIST_OPEN_ON_LOGIN_TOOLTIP"])
+end
 
+-- Button next to the auction house search box (Modules/AuctionHouseButton.lua).
+local function AddAuctionHouse()
     local AuctionHouseButton = ns.modules.AuctionHouseButton
-    local auctionHouseButton = RegisterProxySetting("AUCTION_HOUSE_BUTTON", Settings.VarType.Boolean,
-        L["OPTIONS_AUCTION_HOUSE_BUTTON"], ns.defaults.auctionHouseButton,
+    panel:AddHeader(L["OPTIONS_AUCTION_HOUSE_HEADER"])
+    panel:AddCheckbox(L["OPTIONS_AUCTION_HOUSE_BUTTON"], L["OPTIONS_AUCTION_HOUSE_BUTTON_TOOLTIP"],
         function()
             return AuctionHouseButton:IsEnabled()
         end,
         function(value)
             AuctionHouseButton:SetEnabled(value)
         end)
-    Settings.CreateCheckbox(category, auctionHouseButton, L["OPTIONS_AUCTION_HOUSE_BUTTON_TOOLTIP"])
 end
 
 function Options:OnInitialize()
-    category = Settings.RegisterVerticalLayoutCategory(ns.name)
-    RegisterSettings()
-    Settings.RegisterAddOnCategory(category)
+    panel = ns.OptionsPanel.Create(ns.name)
+    AddNotifications()
+    AddShoppingList()
+    AddAuctionHouse()
+    category = panel:Register()
 end
 
 -- "/gryphoncraft options" opens the options page. Opening it from addon code is blocked in combat
