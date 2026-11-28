@@ -28,7 +28,8 @@ A World of Warcraft addon that improves the default profession window.
   same faction and ruleset. Syndicator's own item tooltip lists where they are.
 - **Options:** automatic messages, where the shopping list docks and the auction house button, on an
   own page in the game options
-  (Esc > Options > AddOns > GryphonCraft).
+  (Esc > Options > AddOns > GryphonCraft), built from own controls; the settings search does not
+  find it.
 
 The full description for CurseForge and Wago is in [docs/addon-description.md](docs/addon-description.md).
 
@@ -86,6 +87,7 @@ GryphonCraft/
 │   ├── Init.lua           # Namespace, module registry, event dispatcher, defaults
 │   ├── Util.lua           # Print/Notify/Debug helpers, debug memory output, defaults merge
 │   ├── Names.lua          # Character names on Forever ("First Surname"), from GryphonMail
+│   ├── OptionsPanel.lua   # Options page with own controls on a canvas (shared with the Gryphon addons)
 │   └── Main.lua           # Bootstrap: saved variables, module lifecycle, slash commands
 └── Modules/
     ├── Characters.lua     # Own characters account-wide: faction, ruleset ("/gryphoncraft chars")
