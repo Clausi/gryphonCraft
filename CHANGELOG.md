@@ -14,6 +14,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - On login, a message names the recipes on the shopping list that this character crafts (turned
   off with "/gryphoncraft notify off").
 
+### Changed
+
+- Shopping list: a recipe crafted by another character shows "Crafted by <name>" on its own line
+  below the recipe, instead of after its name, where long names cut it off.
+
 ## [0.1.1] - 2026-11-28
 
 ### Fixed
