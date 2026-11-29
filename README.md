@@ -86,7 +86,8 @@ GryphonCraft/
 ├── Core/
 │   ├── Init.lua           # Namespace, module registry, event dispatcher, defaults
 │   ├── Util.lua           # Print/Notify/Debug helpers, debug memory output, defaults merge
-│   ├── Names.lua          # Character names on Forever ("First Surname"), from GryphonMail
+│   ├── Compat.lua         # Client differences: names with or without realm, ruleset
+│   ├── Names.lua          # Character names, shared with the other Gryphon addons
 │   ├── OptionsPanel.lua   # Options page with own controls on a canvas (shared with the Gryphon addons)
 │   └── Main.lua           # Bootstrap: saved variables, module lifecycle, slash commands
 └── Modules/
