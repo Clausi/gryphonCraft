@@ -388,6 +388,19 @@ local function FormatCount(total)
     return text
 end
 
+-- "Missing: 2 of 5 reagents", with Auctionator "Missing: 2/5, 1g 35s" (the cost of the missing
+-- reagents); "+ ?" when some have no auction price.
+local function FormatMissing(missing, count, cost, unpriced)
+    if not cost or (cost == 0 and unpriced == 0) then
+        return format(L["SHOPPING_LIST_MISSING"], missing, count)
+    end
+    local costText = cost > 0 and GetMoneyString(cost, true) or ""
+    if unpriced > 0 then
+        costText = costText == "" and "?" or (costText .. " + ?")
+    end
+    return format(L["SHOPPING_LIST_MISSING_COST"], missing, count, costText)
+end
+
 local function Refresh()
     refreshPending = false
     if not (window and window:IsShown()) then
@@ -462,7 +475,7 @@ local function Refresh()
     elseif missing == 0 then
         window.Summary:SetText(GREEN_FONT_COLOR:WrapTextInColorCode(L["SHOPPING_LIST_COMPLETE"]))
     else
-        window.Summary:SetText(format(L["SHOPPING_LIST_MISSING"], missing, #totals))
+        window.Summary:SetText(FormatMissing(missing, #totals, ShoppingList:GetMissingCost(totals)))
     end
 end
 
@@ -612,6 +625,10 @@ function ShoppingListFrame:OnInitialize()
     ns:RegisterEvent("BAG_UPDATE_DELAYED", ScheduleRefresh)
     ns:RegisterEvent("CURRENCY_DISPLAY_UPDATE", ScheduleRefresh)
     ns:RegisterEvent("GET_ITEM_INFO_RECEIVED", ScheduleRefresh)
+    -- Auctionator records prices from the auction house's search results; refresh the cost after.
+    ns:RegisterEvent("COMMODITY_SEARCH_RESULTS_UPDATED", ScheduleRefresh)
+    ns:RegisterEvent("ITEM_SEARCH_RESULTS_UPDATED", ScheduleRefresh)
+    ns:RegisterEvent("AUCTION_HOUSE_BROWSE_RESULTS_UPDATED", ScheduleRefresh)
     -- Syndicator (optional) caches bags, bank and mail after the game's events, so the counts of
     -- other places are only current after its own updates; "Ready" comes once its data is loaded.
     local registry = Syndicator and Syndicator.CallbackRegistry

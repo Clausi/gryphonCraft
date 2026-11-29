@@ -56,6 +56,7 @@ read_globals = {
     "Settings",
     "ProfessionsUtil",
     "GameTooltip_Hide",
+    "GetMoneyString",
     "MinimalSliderWithSteppersMixin",
 
     -- Frames
@@ -67,6 +68,7 @@ read_globals = {
     "ProfessionsFrame",
     "AuctionHouseFrame",
     "Syndicator",
+    "Auctionator",
 
     -- Constants and global strings
     "SOUNDKIT",

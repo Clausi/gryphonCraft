@@ -20,6 +20,8 @@ Improves the default profession window of World of Warcraft Forever, without rep
   in, GryphonCraft tells you which recipes on the shopping list this character crafts.
 - **Syndicator (optional):** with Syndicator installed, the shopping list shows in blue how many of
   a reagent are in your bank and mail and on your other characters you can send items to.
+- **Auctionator (optional):** with Auctionator installed, the shopping list shows what the missing
+  reagents cost at the auction house.
 - Options page in the game settings (Esc > Options > AddOns > GryphonCraft).
 
 ## Commands

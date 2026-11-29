@@ -24,6 +24,8 @@ ns.defaults = {
     shoppingList = {},
     -- Opens the shopping list on login when it is not empty.
     shoppingListOpenOnLogin = true,
+    -- The shopping list shows what the missing reagents cost (Auctionator, Modules/ShoppingList.lua).
+    shoppingListPrices = true,
     -- Item tooltips name the own characters that can craft the item (Modules/ItemTooltip.lua).
     itemTooltipCrafters = true,
 }

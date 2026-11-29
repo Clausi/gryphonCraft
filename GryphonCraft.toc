@@ -6,7 +6,7 @@
 ## Category: Professions
 ## Author: cklausl
 ## Version: 0.1.1
-## OptionalDeps: Syndicator
+## OptionalDeps: Syndicator, Auctionator
 ## SavedVariables: GryphonCraftDB
 ## SavedVariablesPerCharacter: GryphonCraftCharDB
 ## IconTexture: Interface\Icons\Trade_BlackSmithing

@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- With Auctionator installed, the bottom line of the shopping list shows what the missing reagents
+  cost at the auction house, from Auctionator's last scanned prices (cheapest quality of a
+  reagent). Reagents on your other characters, in the bank or mail are not counted; "+ ?" marks
+  reagents without a price (option).
+
+### Added
+
 - Item tooltips name your characters that can craft the item, with the profession ("Craftable
   by"). Characters of another faction or ruleset, who cannot mail it to you, are gray (option).
 - On login, a message names the recipes on the shopping list that this character crafts (turned
