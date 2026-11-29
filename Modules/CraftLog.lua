@@ -1,10 +1,11 @@
 local _, ns = ...
 
--- Account-wide log of what the own characters crafted, oldest first, in ns.db.craftLog:
---   { kind, time, character, recipeID, itemID, name, icon, quantity, profession }
--- kind is CraftLog.KIND_CRAFT; it leaves room for other kinds of entries (a trade log later) in the
--- same list and filters. itemID is nil for recipes without an item (e.g. enchants); name and icon
--- are the recipe's, for those and while the item is not cached.
+-- Account-wide log of what the own characters crafted and traded, oldest first, in ns.db.craftLog.
+-- Crafts:
+--   { kind = "craft", time, character, recipeID, itemID, name, icon, quantity, profession }
+-- itemID is nil for recipes without an item (e.g. enchants); name and icon are the recipe's, for
+-- those and while the item is not cached.
+-- Trades are added by Modules/TradeLog.lua (kind = "trade", see there).
 --
 -- A craft is recorded when its spell succeeds (recipe IDs are spell IDs) and the spell is a recipe
 -- of the open profession window. GetRecipeInfo alone is not enough: it also answers for other
@@ -17,6 +18,7 @@ local CraftLog = ns:RegisterModule("CraftLog")
 local Characters = ns.modules.Characters
 
 CraftLog.KIND_CRAFT = "craft"
+CraftLog.KIND_TRADE = "trade"
 CraftLog.MIN_RETENTION_DAYS = 1
 CraftLog.MAX_RETENTION_DAYS = 365
 
@@ -119,6 +121,13 @@ function CraftLog:OnEnable()
     ns:RegisterEvent("TRADE_SKILL_CLOSE", ForgetOpenRecipes)
     ns:RegisterEvent("TRADE_SKILL_LIST_UPDATE", ForgetOpenRecipes)
     ns:RegisterEvent("NEW_RECIPE_LEARNED", ForgetOpenRecipes)
+end
+
+-- Appends an entry (e.g. a trade) and notifies the listeners.
+function CraftLog:AddEntry(entry)
+    local entries = GetEntries()
+    entries[#entries + 1] = entry
+    NotifyChanged()
 end
 
 -- All entries, oldest first. Must not be modified.

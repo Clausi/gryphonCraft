@@ -31,6 +31,10 @@ A World of Warcraft addon that improves the default profession window.
   time. Repeated crafts of a recipe within two minutes are one entry. A search box (item or
   character) and a filter (character, profession, period) narrow it down. Entries are kept for 30
   days (option). The amount is the recipe's normal output; extra items from procs are not seen.
+- **Trade log:** completed trades of your characters appear in the same log: trade partner, items
+  and gold received and given, and enchantments in the "will not be traded" slot. A filter shows
+  only crafts or only trades; the search also finds partners and traded items. Cancelled trades are
+  not logged.
 - **Syndicator (optional):** with [Syndicator](https://www.curseforge.com/wow/addons/syndicator)
   installed, a reagent on the shopping list shows in blue how many are elsewhere: in the bank and
   mail of the logged-in character and in the bags, bank and mail of your other characters of the
@@ -111,7 +115,8 @@ GryphonCraft/
     ├── ItemTooltip.lua    # Item tooltip line naming the own characters that can craft the item
     ├── ShoppingList.lua   # Shopping list data: recipes with counts, reagents added up ("/gryphoncraft list")
     ├── ShoppingListFrame.lua # Shopping list window: recipes with editable counts, reagents owned/needed, docking
-    ├── CraftLog.lua       # Crafting log data: what the own characters crafted, account-wide
+    ├── CraftLog.lua       # Crafting and trade log data: what the own characters crafted, account-wide
+    ├── TradeLog.lua       # Records completed trades into the log
     ├── CraftLogFrame.lua  # Crafting log tab and page in the profession window, search and filters
     ├── AuctionHouseButton.lua # Button next to the auction house search box that opens the shopping list
     ├── ProfessionsButton.lua # Profession window buttons: add (next to "Create"), open (next to chat link)

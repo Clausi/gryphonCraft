@@ -1,9 +1,10 @@
 local _, ns = ...
 local L = ns.L
 
--- Crafting log in the profession window: an own side tab below the profession tabs opens a page over
--- the window with the entries of Modules/CraftLog.lua, newest first, a search box (item, recipe and
--- character names) and a filter dropdown (character, profession, period), like GryphonMail's log.
+-- Crafting and trade log in the profession window: an own side tab below the profession tabs opens
+-- a page over the window with the entries of Modules/CraftLog.lua (crafts and trades), newest first,
+-- a search box (item, recipe, character and trade partner names) and a filter dropdown (kind,
+-- character, profession, period), like GryphonMail's log.
 --
 -- The tab uses Blizzard's side tab template like the profession tabs and the WhatsTraining tab. It
 -- sits above WhatsTraining's tab when that is at the bottom right (its default), else in its place.
@@ -15,6 +16,8 @@ local CraftLog = ns.modules.CraftLog
 local Characters = ns.modules.Characters
 
 local TAB_ICON = "Interface\\Icons\\INV_Scroll_03"
+local TRADE_ICON = "Interface\\Icons\\INV_Misc_Coin_01"
+local KINDS = { CraftLog.KIND_CRAFT, CraftLog.KIND_TRADE }
 -- Like WhatsTraining's tab: 10 above the bottom right corner, 2 between stacked tabs.
 local TAB_BOTTOM_OFFSET, TAB_SPACING = 10, 2
 -- The page leaves the window's border and title bar free, like WhatsTraining's page.
@@ -31,10 +34,15 @@ local professionsFrame, tab, page, scrollBox, dataProvider
 local refreshPending = false
 
 -- Active filters; nil means all.
-local filter = { query = "", character = nil, profession = nil, period = nil }
+local filter = { query = "", kind = nil, character = nil, profession = nil, period = nil }
 
 local function GetEntryName(entry)
     return entry.itemID and C_Item.GetItemNameByID(entry.itemID) or entry.name
+end
+
+-- Item name from an item link "|cff...|Hitem:...|h[Name]|h|r".
+local function GetLinkName(link)
+    return type(link) == "string" and link:match("|h%[(.-)%]|h") or nil
 end
 
 local function GetPeriodStart(days)
@@ -50,7 +58,20 @@ local function Contains(text, query)
     return type(text) == "string" and text:lower():find(query, 1, true) ~= nil
 end
 
+local function SideContains(side, query)
+    for _, item in ipairs(side and side.items or {}) do
+        if Contains(GetLinkName(item.link), query) then
+            return true
+        end
+    end
+    return side ~= nil and side.enchant ~= nil
+        and (Contains(GetLinkName(side.enchant.link), query) or Contains(side.enchant.enchantment, query))
+end
+
 local function Matches(entry, periodStart)
+    if filter.kind and (entry.kind or CraftLog.KIND_CRAFT) ~= filter.kind then
+        return false
+    end
     if filter.character and entry.character ~= filter.character then
         return false
     end
@@ -62,6 +83,10 @@ local function Matches(entry, periodStart)
     end
     if filter.query ~= "" then
         local query = filter.query
+        if entry.kind == CraftLog.KIND_TRADE then
+            return Contains(entry.partner, query) or Contains(entry.character, query)
+                or SideContains(entry.received, query) or SideContains(entry.given, query)
+        end
         return Contains(GetEntryName(entry), query) or Contains(entry.name, query)
             or Contains(entry.character, query)
     end
@@ -131,12 +156,44 @@ local function ScheduleRefresh()
     C_Timer.After(0.2, Refresh)
 end
 
+-- Lines of one side of a trade: items with amounts, the enchanted item, gold.
+local function AddSideLines(label, side)
+    if not side or (side.money == 0 and #side.items == 0 and not side.enchant) then
+        return
+    end
+    GameTooltip:AddLine(" ")
+    GameTooltip:AddLine(label)
+    for _, item in ipairs(side.items) do
+        GameTooltip:AddLine(item.count > 1 and format("%s x%d", item.link, item.count) or item.link)
+    end
+    if side.enchant then
+        GameTooltip:AddLine(format(L["TRADE_LOG_ENCHANTED"], side.enchant.link, side.enchant.enchantment),
+            1, 1, 1, true)
+    end
+    if side.money > 0 then
+        GameTooltip:AddLine(GetMoneyString(side.money, true), 1, 1, 1)
+    end
+end
+
+local function ShowTradeTooltip(entry)
+    GameTooltip:SetText(format(L["TRADE_LOG_WITH"], entry.partner or "?"))
+    GameTooltip:AddLine(format(L["TRADE_LOG_BY"], Characters:ColorizeName(entry.character),
+        date(L["CRAFT_LOG_DATE_FORMAT"], entry.time)), 1, 1, 1, true)
+    AddSideLines(L["TRADE_LOG_RECEIVED"], entry.received)
+    AddSideLines(L["TRADE_LOG_GIVEN"], entry.given)
+end
+
 local function ShowEntryTooltip(row)
     local entry = row.entry
     if not entry then
         return
     end
     GameTooltip:SetOwner(row, "ANCHOR_RIGHT")
+    if entry.kind == CraftLog.KIND_TRADE then
+        ShowTradeTooltip(entry)
+        GameTooltip:Show()
+        return
+    end
     if entry.itemID then
         GameTooltip:SetItemByID(entry.itemID)
     else
@@ -186,13 +243,58 @@ local function CreateRowContent(row)
     row:SetScript("OnClick", OnEntryClick)
 end
 
--- Item name in its quality color with the quantity; below the character (class color) and the
--- profession.
+-- "3 items, enchantment, 5g" for one side of a trade, nil when nothing went that way.
+local function SummarizeSide(side)
+    if not side then
+        return nil
+    end
+    local parts = {}
+    local count = 0
+    for _, item in ipairs(side.items) do
+        count = count + item.count
+    end
+    if count > 0 then
+        parts[#parts + 1] = format(L["TRADE_LOG_ITEMS"], count)
+    end
+    if side.enchant then
+        parts[#parts + 1] = L["TRADE_LOG_ENCHANTMENT"]
+    end
+    if side.money > 0 then
+        parts[#parts + 1] = GetMoneyString(side.money, true)
+    end
+    return #parts > 0 and table.concat(parts, ", ") or nil
+end
+
+-- "Trade with <partner>"; below the own character and what was received and given. The icon is
+-- the first item received, else the first given, else a coin.
+local function InitTradeRow(row, entry)
+    local firstItem = entry.received.items[1] or entry.given.items[1]
+    row.Icon:SetTexture(firstItem and C_Item.GetItemIconByID(firstItem.link) or TRADE_ICON)
+    row.Name:SetText(format(L["TRADE_LOG_WITH"], entry.partner or "?"))
+    local separator = GRAY_FONT_COLOR:WrapTextInColorCode(" - ")
+    local details = Characters:ColorizeName(entry.character)
+    local received, given = SummarizeSide(entry.received), SummarizeSide(entry.given)
+    if received then
+        details = details .. separator .. format(L["TRADE_LOG_RECEIVED_SHORT"], received)
+    end
+    if given then
+        details = details .. separator .. format(L["TRADE_LOG_GIVEN_SHORT"], given)
+    end
+    row.Details:SetText(details)
+    row.Date:SetText(date(L["CRAFT_LOG_DATE_FORMAT"], entry.time))
+end
+
+-- Crafts: item name in its quality color with the quantity; below the character (class color) and
+-- the profession.
 local function InitRow(row, entry)
     if not row.Icon then
         CreateRowContent(row)
     end
     row.entry = entry
+    if entry.kind == CraftLog.KIND_TRADE then
+        InitTradeRow(row, entry)
+        return
+    end
     local name = entry.name
     local icon = entry.icon
     if entry.itemID then
@@ -222,7 +324,7 @@ local function SetFilter(key, value)
 end
 
 local function ResetFilters()
-    filter.character, filter.profession, filter.period = nil, nil, nil
+    filter.kind, filter.character, filter.profession, filter.period = nil, nil, nil, nil
     Refresh()
 end
 
@@ -243,6 +345,10 @@ local function AddFilterMenu(rootDescription, label, key, values, getText)
     for _, value in ipairs(values) do
         submenu:CreateRadio(getText and getText(value) or value, IsSelected, Select, value)
     end
+end
+
+local function FormatKind(kind)
+    return kind == CraftLog.KIND_TRADE and L["CRAFT_LOG_KIND_TRADE"] or L["CRAFT_LOG_KIND_CRAFT"]
 end
 
 local function FormatPeriod(days)
@@ -271,6 +377,7 @@ local function CreateFilters()
     searchBox:SetPoint("RIGHT", dropdown, "LEFT", -10, 0)
     ns.SetupMenuOnDemand(dropdown, function(_, rootDescription)
         rootDescription:SetTag("MENU_GRYPHONCRAFT_LOG_FILTER")
+        AddFilterMenu(rootDescription, L["CRAFT_LOG_FILTER_KIND"], "kind", KINDS, FormatKind)
         AddFilterMenu(rootDescription, L["CRAFT_LOG_FILTER_CHARACTER"], "character",
             GetDistinct("character", GetCharacterNames()),
             function(name)
@@ -281,7 +388,8 @@ local function CreateFilters()
     end)
     -- The template's reset button (shown while a filter is active) goes back to all entries.
     dropdown:SetIsDefaultCallback(function()
-        return filter.character == nil and filter.profession == nil and filter.period == nil
+        return filter.kind == nil and filter.character == nil and filter.profession == nil
+            and filter.period == nil
     end)
     dropdown:SetDefaultCallback(ResetFilters)
     page.FilterDropdown = dropdown
