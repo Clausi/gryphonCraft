@@ -32,6 +32,20 @@ local OPEN_BUTTON_SIZE, OPEN_ICON_SIZE = 23, 15
 
 local ShoppingList = ns.modules.ShoppingList
 
+-- Export button next to "Clear", with Auctionator's logo.
+local EXPORT_BUTTON_SIZE = 20
+local AUCTIONATOR_ICON = "Interface\\AddOns\\Auctionator\\Images\\Logo"
+
+local function ExportToAuctionator()
+    local count, message = ShoppingList:ExportToAuctionator()
+    if count then
+        PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON)
+        ns:Print(L["AUCTIONATOR_EXPORTED"], count, ShoppingList.AUCTIONATOR_LIST_NAME)
+    else
+        ns:Print(message)
+    end
+end
+
 local window, content, professionsFrame
 -- The window was open when the profession window closed; it opens again with it.
 local reopenWithProfessions = false
@@ -401,6 +415,16 @@ local function FormatMissing(missing, count, cost, unpriced)
     return format(L["SHOPPING_LIST_MISSING_COST"], missing, count, costText)
 end
 
+-- The export button with Auctionator and the option on (ShoppingList:IsExportShown); the summary
+-- ends next to it, else next to "Clear".
+local function UpdateExportButton()
+    local shown = window.Export ~= nil and ShoppingList:IsExportShown()
+    if window.Export then
+        window.Export:SetShown(shown)
+    end
+    window.Summary:SetPoint("RIGHT", shown and window.Export or window.Clear, "LEFT", -6, 0)
+end
+
 local function Refresh()
     refreshPending = false
     if not (window and window:IsShown()) then
@@ -468,6 +492,7 @@ local function Refresh()
     end
 
     content:SetHeight(math.max(offset, 1))
+    UpdateExportButton()
     window.Empty:SetShown(#entries == 0)
     window.Clear:SetEnabled(#entries > 0)
     if #totals == 0 then
@@ -591,9 +616,27 @@ local function CreateWindow()
         ShoppingList:Clear()
     end)
 
+    -- Auctionator logo: exports the reagents to buy as an Auctionator shopping list. Only with
+    -- Auctionator, shown by UpdateExportButton (option).
+    if ShoppingList:CanExportToAuctionator() then
+        window.Export = CreateFrame("Button", nil, window)
+        window.Export:SetSize(EXPORT_BUTTON_SIZE, EXPORT_BUTTON_SIZE)
+        window.Export:SetPoint("RIGHT", window.Clear, "LEFT", -4, 0)
+        window.Export:SetNormalTexture(AUCTIONATOR_ICON)
+        window.Export:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
+        window.Export:SetScript("OnClick", ExportToAuctionator)
+        window.Export:SetScript("OnEnter", function(self)
+            GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+            GameTooltip:SetText(L["AUCTIONATOR_EXPORT"])
+            GameTooltip:AddLine(format(L["AUCTIONATOR_EXPORT_TOOLTIP"], ShoppingList.AUCTIONATOR_LIST_NAME),
+                1, 1, 1, true)
+            GameTooltip:Show()
+        end)
+        window.Export:SetScript("OnLeave", HideTooltip)
+    end
+
     window.Summary = window:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
     window.Summary:SetPoint("LEFT", window, "BOTTOMLEFT", 10, 14)
-    window.Summary:SetPoint("RIGHT", window.Clear, "LEFT", -6, 0)
     window.Summary:SetJustifyH("LEFT")
     window.Summary:SetWordWrap(false)
 end

@@ -310,6 +310,64 @@ function ShoppingList:GetMissingCost(totals)
     return cost, unpriced
 end
 
+-- Name of the Auctionator shopping list the export creates; an older export is replaced.
+ShoppingList.AUCTIONATOR_LIST_NAME = "GryphonCraft"
+
+function ShoppingList:CanExportToAuctionator()
+    return Auctionator ~= nil and Auctionator.API ~= nil and Auctionator.API.v1 ~= nil
+        and Auctionator.API.v1.CreateShoppingList ~= nil
+end
+
+-- Creates the Auctionator shopping list AUCTIONATOR_LIST_NAME with the reagents to buy: what is
+-- missing and not elsewhere (see GetMissingCost), as an exact search for the first item of the
+-- slot with the quantity. Auctionator starts searching it when the auction house is open.
+-- Returns the number of items exported, or nil and an error message.
+function ShoppingList:ExportToAuctionator()
+    if not self:CanExportToAuctionator() then
+        return nil, L["AUCTIONATOR_NOT_LOADED"]
+    end
+    local api = Auctionator.API.v1
+    local searchStrings = {}
+    local uncached = false
+    for _, total in ipairs(self:GetReagentTotals()) do
+        local toBuy = math.max(0, total.missing - total.elsewhere)
+        local itemID
+        for _, option in ipairs(total.options) do
+            itemID = itemID or option.itemID
+        end
+        if toBuy > 0 and itemID then
+            local name = C_Item.GetItemNameByID(itemID)
+            if name then
+                searchStrings[#searchStrings + 1] = api.ConvertToSearchString(ns.name, {
+                    searchString = name,
+                    isExact = true,
+                    quantity = toBuy,
+                })
+            else
+                C_Item.RequestLoadItemDataByID(itemID)
+                uncached = true
+            end
+        end
+    end
+    if uncached then
+        return nil, L["AUCTIONATOR_EXPORT_RETRY"]
+    end
+    if #searchStrings == 0 then
+        return nil, L["AUCTIONATOR_EXPORT_NOTHING"]
+    end
+    api.CreateShoppingList(ns.name, self.AUCTIONATOR_LIST_NAME, searchStrings)
+    return #searchStrings
+end
+
+function ShoppingList:IsExportShown()
+    return ns.db.auctionatorExport
+end
+
+function ShoppingList:SetExportShown(value)
+    ns.db.auctionatorExport = value and true or false
+    NotifyChanged()
+end
+
 function ShoppingList:ArePricesShown()
     return ns.db.shoppingListPrices
 end

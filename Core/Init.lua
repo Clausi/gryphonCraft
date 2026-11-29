@@ -26,6 +26,8 @@ ns.defaults = {
     shoppingListOpenOnLogin = true,
     -- The shopping list shows what the missing reagents cost (Auctionator, Modules/ShoppingList.lua).
     shoppingListPrices = true,
+    -- Button in the shopping list that exports the reagents to buy to Auctionator.
+    auctionatorExport = true,
     -- Item tooltips name the own characters that can craft the item (Modules/ItemTooltip.lua).
     itemTooltipCrafters = true,
 }

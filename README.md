@@ -33,8 +33,9 @@ A World of Warcraft addon that improves the default profession window.
   installed, the bottom line of the shopping list shows what the missing reagents cost at the
   auction house, from Auctionator's last scanned prices. Reagents elsewhere (Syndicator) are not
   counted; "+ ?" marks reagents without a price (option). Auctionator's own item tooltip shows the
-  prices.
-- **Options:** automatic messages, crafters in item tooltips, prices in the shopping list, where the shopping list docks and the auction house button, on an
+  prices. The Auctionator icon next to "Clear" exports the reagents to buy, with their amounts, as
+  the Auctionator shopping list "GryphonCraft" (replaced by the next export, option).
+- **Options:** automatic messages, crafters in item tooltips, prices in the shopping list, Auctionator export, where the shopping list docks and the auction house button, on an
   own page in the game options
   (Esc > Options > AddOns > GryphonCraft), built from own controls; the settings search does not
   find it.

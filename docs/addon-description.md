@@ -21,7 +21,8 @@ Improves the default profession window of World of Warcraft Forever, without rep
 - **Syndicator (optional):** with Syndicator installed, the shopping list shows in blue how many of
   a reagent are in your bank and mail and on your other characters you can send items to.
 - **Auctionator (optional):** with Auctionator installed, the shopping list shows what the missing
-  reagents cost at the auction house.
+  reagents cost at the auction house, and one click exports the reagents to buy as an Auctionator
+  shopping list.
 - Options page in the game settings (Esc > Options > AddOns > GryphonCraft).
 
 ## Commands
