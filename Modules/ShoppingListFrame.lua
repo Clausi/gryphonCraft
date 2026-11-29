@@ -22,6 +22,8 @@ local DOCK_RIGHT_OFFSET, DOCK_BOTTOM_OFFSET = 60, -16
 local INSET_PADDING = 6
 local SCROLL_BAR_SPACE = 20
 local ROW_HEIGHT, ICON_SIZE = 20, 18
+-- A recipe crafted by another character shows its name on a second line.
+local CRAFTER_ROW_HEIGHT, CRAFTER_LINE_OFFSET = 30, 6
 local SECTION_SPACING = 8
 local REFRESH_DELAY = 0.2
 local DEFAULT_POSITION = { point = "CENTER", x = 420, y = 0 }
@@ -227,6 +229,11 @@ local function GetRecipeRow(index)
     row.Minus:SetPoint("RIGHT", row.Count, "LEFT", -9, 0)
 
     CreateName(row, row.Minus)
+    row.Crafter = row:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
+    row.Crafter:SetPoint("TOPLEFT", row.Name, "BOTTOMLEFT", 0, -2)
+    row.Crafter:SetPoint("RIGHT", row.Name, "RIGHT")
+    row.Crafter:SetJustifyH("LEFT")
+    row.Crafter:SetWordWrap(false)
     recipeRows[index] = row
     return row
 end
@@ -357,7 +364,7 @@ local function PlaceRow(row, offset)
     row:SetPoint("TOPLEFT", 0, -offset)
     row:SetPoint("TOPRIGHT", 0, -offset)
     row:Show()
-    return offset + ROW_HEIGHT
+    return offset + row:GetHeight()
 end
 
 local function PlaceHeader(header, offset)
@@ -394,11 +401,17 @@ local function Refresh()
         local row = GetRecipeRow(index)
         row.entry = entry
         row.Icon:SetTexture(entry.icon)
-        -- The crafter's name only for other characters than the logged-in one.
-        if entry.crafter and entry.crafter ~= ns.modules.Characters:GetPlayerName() then
-            row.Name:SetText(entry.name .. " " .. ns.modules.Characters:ColorizeName(entry.crafter))
-        else
-            row.Name:SetText(entry.name)
+        row.Name:SetText(entry.name)
+        -- The crafter's name only for other characters than the logged-in one, below the recipe.
+        local otherCrafter = entry.crafter and entry.crafter ~= ns.modules.Characters:GetPlayerName()
+        row:SetHeight(otherCrafter and CRAFTER_ROW_HEIGHT or ROW_HEIGHT)
+        local nameOffset = otherCrafter and CRAFTER_LINE_OFFSET or 0
+        row.Name:SetPoint("LEFT", row.Icon, "RIGHT", 4, nameOffset)
+        row.Name:SetPoint("RIGHT", row.Minus, "LEFT", -6, nameOffset)
+        row.Crafter:SetShown(otherCrafter)
+        if otherCrafter then
+            row.Crafter:SetText(format(L["SHOPPING_LIST_CRAFTED_BY"],
+                ns.modules.Characters:ColorizeName(entry.crafter)))
         end
         if not row.Count:HasFocus() then
             row.Count:SetNumber(entry.count)
