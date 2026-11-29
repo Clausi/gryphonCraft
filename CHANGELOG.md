@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Trade log: completed trades of your characters appear in the log of the profession window, with
+  the trade partner, the items and gold received and given, and enchantments in the "will not be
+  traded" slot. The tooltip lists everything; a new filter shows only crafts or only trades, and
+  the search also finds trade partners and traded items. The log tab is now the "Crafting & Trade
+  Log".
+
+### Added
+
 - Crafting log: a new tab on the right of the profession window (above the WhatsTraining tab, if
   installed) lists what your characters crafted, newest first, with character, profession and
   time. Repeated crafts of a recipe are one entry with the total. A search box and a filter for
