@@ -72,6 +72,13 @@ local function AddAuctionHouse()
         function(value)
             ShoppingList:SetPricesShown(value)
         end)
+    panel:AddCheckbox(L["OPTIONS_AUCTIONATOR_EXPORT"], L["OPTIONS_AUCTIONATOR_EXPORT_TOOLTIP"],
+        function()
+            return ShoppingList:IsExportShown()
+        end,
+        function(value)
+            ShoppingList:SetExportShown(value)
+        end)
 end
 
 function Options:OnInitialize()

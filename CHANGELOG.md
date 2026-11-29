@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- With Auctionator installed, the Auctionator icon next to "Clear" in the shopping list exports the
+  reagents you still need to buy (missing and not on your other characters) with their amounts as
+  the Auctionator shopping list "GryphonCraft". A new export replaces the old one (option).
+
+### Added
+
 - With Auctionator installed, the bottom line of the shopping list shows what the missing reagents
   cost at the auction house, from Auctionator's last scanned prices (cheapest quality of a
   reagent). Reagents on your other characters, in the bank or mail are not counted; "+ ?" marks
