@@ -144,15 +144,16 @@ function Professions:OnUpdate(callback)
     listeners[#listeners + 1] = callback
 end
 
--- Characters that can craft one of the items (itemIDs as keys or list) and can send it to the
--- logged-in character (Characters:CanTrade), the logged-in character first:
---   { { fullName, isCurrent, recipeID, itemID, professionName, professionIcon }, ... }
-function Professions:GetCrafters(itemIDs)
+-- Characters that can craft one of the items (itemIDs as a list), the logged-in character first:
+--   { { fullName, isCurrent, canTrade, recipeID, itemID, professionName, professionIcon }, ... }
+-- Only characters that can send it to the logged-in character (Characters:CanTrade), or with
+-- includeAll also the others (other faction or ruleset).
+function Professions:GetCrafters(itemIDs, includeAll)
     local result = {}
     local playerName = Characters:GetPlayerName()
     for _, character in ipairs(Characters:GetCharacters()) do
         local info = ns.db.characters[character.fullName]
-        if character.canTrade and info.professions then
+        if (character.canTrade or includeAll) and info.professions then
             for _, profession in pairs(info.professions) do
                 for _, itemID in ipairs(itemIDs) do
                     local recipeID = profession.crafts and profession.crafts[itemID]
@@ -160,6 +161,7 @@ function Professions:GetCrafters(itemIDs)
                         result[#result + 1] = {
                             fullName = character.fullName,
                             isCurrent = character.fullName == playerName,
+                            canTrade = character.canTrade,
                             recipeID = recipeID,
                             itemID = itemID,
                             professionName = profession.name,
@@ -174,6 +176,9 @@ function Professions:GetCrafters(itemIDs)
     table.sort(result, function(a, b)
         if a.isCurrent ~= b.isCurrent then
             return a.isCurrent
+        end
+        if a.canTrade ~= b.canTrade then
+            return a.canTrade
         end
         return a.fullName < b.fullName
     end)

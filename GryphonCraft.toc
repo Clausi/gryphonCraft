@@ -29,6 +29,7 @@ Core\OptionsPanel.lua
 # Modules
 Modules\Characters.lua
 Modules\Professions.lua
+Modules\ItemTooltip.lua
 Modules\ShoppingList.lua
 Modules\ShoppingListFrame.lua
 Modules\ProfessionsButton.lua

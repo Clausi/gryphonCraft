@@ -26,7 +26,7 @@ A World of Warcraft addon that improves the default profession window.
   installed, a reagent on the shopping list shows in blue how many are elsewhere: in the bank and
   mail of the logged-in character and in the bags, bank and mail of your other characters of the
   same faction and ruleset. Syndicator's own item tooltip lists where they are.
-- **Options:** automatic messages, where the shopping list docks and the auction house button, on an
+- **Options:** automatic messages, crafters in item tooltips, where the shopping list docks and the auction house button, on an
   own page in the game options
   (Esc > Options > AddOns > GryphonCraft), built from own controls; the settings search does not
   find it.
@@ -93,6 +93,7 @@ GryphonCraft/
 └── Modules/
     ├── Characters.lua     # Own characters account-wide: faction, ruleset ("/gryphoncraft chars")
     ├── Professions.lua    # Professions of the own characters and the items they can craft
+    ├── ItemTooltip.lua    # Item tooltip line naming the own characters that can craft the item
     ├── ShoppingList.lua   # Shopping list data: recipes with counts, reagents added up ("/gryphoncraft list")
     ├── ShoppingListFrame.lua # Shopping list window: recipes with editable counts, reagents owned/needed, docking
     ├── AuctionHouseButton.lua # Button next to the auction house search box that opens the shopping list

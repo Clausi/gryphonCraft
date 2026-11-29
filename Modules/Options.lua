@@ -18,6 +18,14 @@ local function AddNotifications()
         function(value)
             ns.charDb.notifications = value
         end)
+    local ItemTooltip = ns.modules.ItemTooltip
+    panel:AddCheckbox(L["OPTIONS_ITEM_TOOLTIP_CRAFTERS"], L["OPTIONS_ITEM_TOOLTIP_CRAFTERS_TOOLTIP"],
+        function()
+            return ItemTooltip:IsEnabled()
+        end,
+        function(value)
+            ItemTooltip:SetEnabled(value)
+        end)
 end
 
 -- Shopping list window (Modules/ShoppingListFrame.lua).
