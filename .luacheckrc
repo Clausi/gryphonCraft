@@ -62,6 +62,8 @@ read_globals = {
     "DEFAULT_CHAT_FRAME",
     "UIParent",
     "GameTooltip",
+    "ItemRefTooltip",
+    "TooltipDataProcessor",
     "ProfessionsFrame",
     "AuctionHouseFrame",
     "Syndicator",

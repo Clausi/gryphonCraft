@@ -24,6 +24,8 @@ ns.defaults = {
     shoppingList = {},
     -- Opens the shopping list on login when it is not empty.
     shoppingListOpenOnLogin = true,
+    -- Item tooltips name the own characters that can craft the item (Modules/ItemTooltip.lua).
+    itemTooltipCrafters = true,
 }
 
 -- Per character (GryphonCraftCharDB, ns.charDb): data and settings only the logged-in character needs.

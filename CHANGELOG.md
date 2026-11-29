@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Item tooltips name your characters that can craft the item, with the profession ("Craftable
+  by"). Characters of another faction or ruleset, who cannot mail it to you, are gray (option).
+
 ## [0.1.1] - 2026-11-28
 
 ### Fixed
