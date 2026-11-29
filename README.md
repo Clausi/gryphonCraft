@@ -29,7 +29,12 @@ A World of Warcraft addon that improves the default profession window.
   installed, a reagent on the shopping list shows in blue how many are elsewhere: in the bank and
   mail of the logged-in character and in the bags, bank and mail of your other characters of the
   same faction and ruleset. Syndicator's own item tooltip lists where they are.
-- **Options:** automatic messages, crafters in item tooltips, where the shopping list docks and the auction house button, on an
+- **Auctionator (optional):** with [Auctionator](https://www.curseforge.com/wow/addons/auctionator)
+  installed, the bottom line of the shopping list shows what the missing reagents cost at the
+  auction house, from Auctionator's last scanned prices. Reagents elsewhere (Syndicator) are not
+  counted; "+ ?" marks reagents without a price (option). Auctionator's own item tooltip shows the
+  prices.
+- **Options:** automatic messages, crafters in item tooltips, prices in the shopping list, where the shopping list docks and the auction house button, on an
   own page in the game options
   (Esc > Options > AddOns > GryphonCraft), built from own controls; the settings search does not
   find it.

@@ -64,6 +64,14 @@ local function AddAuctionHouse()
         function(value)
             AuctionHouseButton:SetEnabled(value)
         end)
+    local ShoppingList = ns.modules.ShoppingList
+    panel:AddCheckbox(L["OPTIONS_SHOPPING_LIST_PRICES"], L["OPTIONS_SHOPPING_LIST_PRICES_TOOLTIP"],
+        function()
+            return ShoppingList:ArePricesShown()
+        end,
+        function(value)
+            ShoppingList:SetPricesShown(value)
+        end)
 end
 
 function Options:OnInitialize()

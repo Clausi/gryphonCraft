@@ -264,6 +264,61 @@ local function CountElsewhere(itemIDs, owned)
     return sum + math.max(0, own - owned)
 end
 
+-- Last scanned auction price of the cheapest item of a reagent slot (Auctionator, optional), in
+-- copper; nil without Auctionator or without a price.
+local function GetAuctionPrice(options)
+    local api = Auctionator and Auctionator.API and Auctionator.API.v1
+    if not api then
+        return nil
+    end
+    local cheapest
+    for _, option in ipairs(options) do
+        if option.itemID then
+            local price = api.GetAuctionPriceByItemID(ns.name, option.itemID)
+            if price and (not cheapest or price < cheapest) then
+                cheapest = price
+            end
+        end
+    end
+    return cheapest
+end
+
+-- What the missing reagents of GetReagentTotals cost at the auction house (Auctionator, optional):
+-- cost in copper and the number of missing reagents without a price. What is elsewhere (other
+-- characters, bank, mail) is not counted, it can be sent instead of bought. Currencies are left
+-- out. nil without Auctionator or when turned off (ns.db.shoppingListPrices).
+function ShoppingList:GetMissingCost(totals)
+    if not (ns.db.shoppingListPrices and Auctionator and Auctionator.API and Auctionator.API.v1) then
+        return nil
+    end
+    local cost, unpriced = 0, 0
+    for _, total in ipairs(totals) do
+        local toBuy = math.max(0, total.missing - total.elsewhere)
+        local hasItem = false
+        for _, option in ipairs(total.options) do
+            hasItem = hasItem or option.itemID ~= nil
+        end
+        if toBuy > 0 and hasItem then
+            local price = GetAuctionPrice(total.options)
+            if price then
+                cost = cost + price * toBuy
+            else
+                unpriced = unpriced + 1
+            end
+        end
+    end
+    return cost, unpriced
+end
+
+function ShoppingList:ArePricesShown()
+    return ns.db.shoppingListPrices
+end
+
+function ShoppingList:SetPricesShown(value)
+    ns.db.shoppingListPrices = value and true or false
+    NotifyChanged()
+end
+
 -- The reagents of all entries added up, in the order they first appear:
 --   { { options, needed, owned, planned, missing, elsewhere, crafters }, ... }
 -- elsewhere: how many are in other places, see CountElsewhere.

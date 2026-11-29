@@ -91,3 +91,7 @@ L["OPTIONS_ITEM_TOOLTIP_CRAFTERS_TOOLTIP"] = "Les infobulles d'objet indiquent v
     .. "fabriquer l'objet. Les personnages d'une autre faction ou d'un autre ensemble de règles sont en gris. "
     .. "Pour tous les personnages."
 L["SHOPPING_LIST_CRAFTED_BY"] = "Fabriqué par %s"
+L["SHOPPING_LIST_MISSING_COST"] = "Il manque %d/%d, coût : %s"
+L["OPTIONS_SHOPPING_LIST_PRICES"] = "Prix dans la liste de courses"
+L["OPTIONS_SHOPPING_LIST_PRICES_TOOLTIP"] = "Affiche en bas de la liste de courses le coût des composants manquants "
+    .. "à l'hôtel des ventes. Nécessite Auctionator. Pour tous les personnages."
