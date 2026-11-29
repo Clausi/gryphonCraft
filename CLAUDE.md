@@ -11,11 +11,14 @@ file only adds what is specific to GryphonCraft.
 
 - **Forever** only (16001, `forever` branch of wow-ui-source, Mainline UI). Other clients are not
   supported, and Forever differs from Retail in many places.
-- A single client needs no `ns.Compat`: no client checks, and `issecretvalue` is called directly.
-- `Core/Names.lua` is GryphonMail's, reduced to Forever names ("First Surname", no realm).
-  Characters are keyed by full name; items can only go between characters of the same faction and
-  ruleset (`Characters:CanTrade`, ruleset from the game rules or the stored realm name, as in
-  GryphonMail's `Modules/Characters.lua`).
+- There are no client checks in the code. `Core/Compat.lua` only holds `HasRealmNames()` for
+  `Core/Names.lua` and `GetRuleset()` (from the game rules; `GetRealmName()` returns "" since
+  build 71037). Retail may follow later: extend `Core/Compat.lua` then (structure from
+  GryphonMail), with `120105` in the `.toc`. `issecretvalue` is still called directly.
+- `Core/Names.lua` is shared with the other addons (master `~/.claude/shared/Core/Names.lua`);
+  on Forever it gives "First Surname" without realm. Characters are keyed by full name; items can
+  only go between characters of the same faction and ruleset (`Characters:CanTrade`, ruleset from
+  `Compat.GetRuleset()` or the stored realm name, as in GryphonMail's `Modules/Characters.lua`).
 - The profession window is the load-on-demand addon `Blizzard_Professions` (`ProfessionsFrame`). It
   does not exist at login: hook it when `ADDON_LOADED` fires for it, or right away if
   `C_AddOns.IsAddOnLoaded("Blizzard_Professions")` is true. Read its source in the `forever` branch
