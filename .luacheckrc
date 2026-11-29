@@ -23,6 +23,8 @@ read_globals = {
     "issecretvalue",
     "hooksecurefunc",
     "wipe",
+    "date",
+    "time",
 
     -- API
     "C_AddOns",
@@ -56,6 +58,11 @@ read_globals = {
     "Settings",
     "ProfessionsUtil",
     "GameTooltip_Hide",
+    "DropdownButtonMixin",
+    "CreateScrollBoxListLinearView",
+    "ScrollUtil",
+    "CreateDataProvider",
+    "EventRegistry",
     "GetMoneyString",
     "MinimalSliderWithSteppersMixin",
 
@@ -65,6 +72,8 @@ read_globals = {
     "GameTooltip",
     "ItemRefTooltip",
     "TooltipDataProcessor",
+    -- WhatsTraining's tab in the profession window; the crafting log tab stacks above it.
+    "WhatsTrainingCraftingTab",
     "ProfessionsFrame",
     "AuctionHouseFrame",
     "Syndicator",

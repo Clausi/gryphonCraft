@@ -32,6 +32,8 @@ Modules\Professions.lua
 Modules\ItemTooltip.lua
 Modules\ShoppingList.lua
 Modules\ShoppingListFrame.lua
+Modules\CraftLog.lua
+Modules\CraftLogFrame.lua
 Modules\ProfessionsButton.lua
 Modules\AuctionHouseButton.lua
 Modules\Options.lua

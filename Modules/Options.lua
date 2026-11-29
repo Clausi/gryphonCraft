@@ -81,10 +81,28 @@ local function AddAuctionHouse()
         end)
 end
 
+-- Crafting log in the profession window (Modules/CraftLog.lua).
+local function AddCraftLog()
+    local CraftLog = ns.modules.CraftLog
+    panel:AddHeader(L["OPTIONS_CRAFT_LOG_HEADER"])
+    panel:AddSlider(L["OPTIONS_CRAFT_LOG_RETENTION"], L["OPTIONS_CRAFT_LOG_RETENTION_TOOLTIP"],
+        CraftLog.MIN_RETENTION_DAYS, CraftLog.MAX_RETENTION_DAYS, 1,
+        function(value)
+            return format(L["OPTIONS_DAYS"], value)
+        end,
+        function()
+            return CraftLog:GetRetentionDays()
+        end,
+        function(value)
+            CraftLog:SetRetentionDays(value)
+        end)
+end
+
 function Options:OnInitialize()
     panel = ns.OptionsPanel.Create(ns.name)
     AddNotifications()
     AddShoppingList()
+    AddCraftLog()
     AddAuctionHouse()
     category = panel:Register()
 end
