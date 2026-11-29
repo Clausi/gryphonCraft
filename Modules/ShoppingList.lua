@@ -165,10 +165,37 @@ local function OnSpellcastSucceeded(_, unit, _, spellID)
     end
 end
 
+local LOGIN_HINT_MAX_NAMES = 5
+
+-- On login, names the recipes on the list that the logged-in character crafts (its crafter), so
+-- the list's work is done on the right character: "Copper Bar (10), Bronze Bar (5)".
+local function ShowLoginHint()
+    local playerName = ns.modules.Characters:GetPlayerName()
+    local names, more = {}, 0
+    for _, entry in ipairs(GetEntries()) do
+        if entry.crafter == playerName and entry.count > 0 then
+            if #names < LOGIN_HINT_MAX_NAMES then
+                names[#names + 1] = format("%s (%d)", entry.name or "?", entry.count)
+            else
+                more = more + 1
+            end
+        end
+    end
+    if #names == 0 then
+        return
+    end
+    local text = table.concat(names, ", ")
+    if more > 0 then
+        text = text .. " " .. format(L["SHOPPING_LIST_LOGIN_HINT_MORE"], more)
+    end
+    ns:Notify(L["SHOPPING_LIST_LOGIN_HINT"], text)
+end
+
 -- After Characters:OnEnable, which knows the logged-in character.
 function ShoppingList:OnEnable()
     MigrateCharacterList()
     NotifyChanged()
+    ShowLoginHint()
     ns:RegisterEvent("UNIT_SPELLCAST_SUCCEEDED", OnSpellcastSucceeded)
 end
 

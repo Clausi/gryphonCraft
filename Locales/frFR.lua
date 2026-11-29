@@ -84,6 +84,8 @@ L["SHOPPING_LIST_HINT_NO_REAGENTS"] = "Pas assez de composants pour le fabriquer
 L["SHOPPING_LIST_HINT_REAGENT_RECIPE"] = "Clic : sélectionner sa recette (hôtel des ventes ouvert : rechercher)"
 L["SHOPPING_LIST_CANNOT_CRAFT"] = "Pas assez de composants pour %s."
 L["TOOLTIP_CRAFTERS"] = "Fabricable par : %s"
+L["SHOPPING_LIST_LOGIN_HINT"] = "Liste de courses, à fabriquer par ce personnage : %s"
+L["SHOPPING_LIST_LOGIN_HINT_MORE"] = "et %d autres"
 L["OPTIONS_ITEM_TOOLTIP_CRAFTERS"] = "Artisans dans les infobulles d'objet"
 L["OPTIONS_ITEM_TOOLTIP_CRAFTERS_TOOLTIP"] = "Les infobulles d'objet indiquent vos personnages qui peuvent "
     .. "fabriquer l'objet. Les personnages d'une autre faction ou d'un autre ensemble de règles sont en gris. "

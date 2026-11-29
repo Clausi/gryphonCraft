@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Item tooltips name your characters that can craft the item, with the profession ("Craftable
   by"). Characters of another faction or ruleset, who cannot mail it to you, are gray (option).
+- On login, a message names the recipes on the shopping list that this character crafts (turned
+  off with "/gryphoncraft notify off").
 
 ## [0.1.1] - 2026-11-28
 
