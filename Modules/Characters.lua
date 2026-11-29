@@ -33,28 +33,6 @@ local function InvalidateCaches()
     end
 end
 
--- Ruleset of the logged-in character from its game rules: "PvE", "PvP", "RP", "RPPvP" or "HC"
--- (hardcore); nil without the ruleset game rules. Since Forever build 71037 the only way to tell
--- the ruleset: GetRealmName() returns "" (as in GryphonMail's Compat.GetRuleset).
-local function GetPlayerRuleset()
-    local rules = Enum.GameRule
-    if not (C_GameRules and rules and rules.PvPRuleset and rules.RPRuleset) then
-        return nil
-    end
-    local isPvP = C_GameRules.IsGameRuleActive(rules.PvPRuleset)
-    local isRP = C_GameRules.IsGameRuleActive(rules.RPRuleset)
-    if isPvP and isRP then
-        return "RPPvP"
-    elseif isPvP then
-        return "PvP"
-    elseif isRP then
-        return "RP"
-    elseif rules.HardcoreRuleset and C_GameRules.IsGameRuleActive(rules.HardcoreRuleset) then
-        return "HC"
-    end
-    return "PvE"
-end
-
 -- Ruleset from a Forever realm name ("CAMWOW US1 Realm 10 RP" -> "RP"), for characters recorded
 -- before the game rules were used. See GetRulesetName in GryphonMail's Modules/Characters.lua.
 local function GetRulesetName(realm)
@@ -161,7 +139,7 @@ local function RecordPlayer()
         name = fullName,
         faction = UnitFactionGroup("player"),
         realm = realm,
-        ruleset = GetPlayerRuleset(),
+        ruleset = ns.Compat.GetRuleset(),
     }
     local _, classFile = UnitClass("player")
     stored.class = classFile
