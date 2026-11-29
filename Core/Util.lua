@@ -66,3 +66,15 @@ function ns.ApplyDefaults(target, defaults)
     end
     return target
 end
+
+-- Sets up a Blizzard dropdown whose menu is only built while it is open (as in GryphonMail): the
+-- menu description is dropped on close, so it does not keep the entries alive between uses.
+function ns.SetupMenuOnDemand(dropdown, generator)
+    local wasShown = dropdown:IsShown()
+    dropdown:Hide()
+    dropdown:SetupMenu(generator)
+    dropdown:SetShown(wasShown)
+    dropdown:RegisterCallback(DropdownButtonMixin.Event.OnMenuClose, function()
+        dropdown.menuDescription = nil
+    end, dropdown)
+end

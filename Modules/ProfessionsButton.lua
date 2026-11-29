@@ -118,6 +118,7 @@ local function Setup()
     hooksecurefunc(page.SchematicForm, "Init", UpdateButton)
     UpdateButton()
     ns.modules.ShoppingListFrame:AttachToProfessions(ProfessionsFrame)
+    ns.modules.CraftLogFrame:AttachToProfessions(ProfessionsFrame)
 end
 
 function ProfessionsButton:OnEnable()

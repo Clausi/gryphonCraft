@@ -26,6 +26,10 @@ ns.defaults = {
     shoppingListOpenOnLogin = true,
     -- The shopping list shows what the missing reagents cost (Auctionator, Modules/ShoppingList.lua).
     shoppingListPrices = true,
+    -- What the own characters crafted (Modules/CraftLog.lua), oldest first, and for how many days
+    -- entries are kept.
+    craftLog = {},
+    craftLogRetentionDays = 30,
     -- Button in the shopping list that exports the reagents to buy to Auctionator.
     auctionatorExport = true,
     -- Item tooltips name the own characters that can craft the item (Modules/ItemTooltip.lua).

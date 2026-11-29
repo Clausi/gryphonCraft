@@ -25,6 +25,12 @@ A World of Warcraft addon that improves the default profession window.
 - **Who can craft it:** item tooltips name your characters that can craft the item, with the
   profession; characters of another faction or ruleset are gray (option). On login, a message names
   the recipes on the shopping list that this character crafts.
+- **Crafting log:** an own tab on the right of the profession window, above the
+  [WhatsTraining](https://www.curseforge.com/wow/addons/whatstraining) tab if that is installed,
+  lists what your characters crafted, newest first: item and amount, character, profession and
+  time. Repeated crafts of a recipe within two minutes are one entry. A search box (item or
+  character) and a filter (character, profession, period) narrow it down. Entries are kept for 30
+  days (option). The amount is the recipe's normal output; extra items from procs are not seen.
 - **Syndicator (optional):** with [Syndicator](https://www.curseforge.com/wow/addons/syndicator)
   installed, a reagent on the shopping list shows in blue how many are elsewhere: in the bank and
   mail of the logged-in character and in the bags, bank and mail of your other characters of the
@@ -35,7 +41,7 @@ A World of Warcraft addon that improves the default profession window.
   counted; "+ ?" marks reagents without a price (option). Auctionator's own item tooltip shows the
   prices. The Auctionator icon next to "Clear" exports the reagents to buy, with their amounts, as
   the Auctionator shopping list "GryphonCraft" (replaced by the next export, option).
-- **Options:** automatic messages, crafters in item tooltips, prices in the shopping list, Auctionator export, where the shopping list docks and the auction house button, on an
+- **Options:** automatic messages, how long the crafting log keeps entries, crafters in item tooltips, prices in the shopping list, Auctionator export, where the shopping list docks and the auction house button, on an
   own page in the game options
   (Esc > Options > AddOns > GryphonCraft), built from own controls; the settings search does not
   find it.
@@ -94,7 +100,7 @@ GryphonCraft/
 │   └── frFR.lua           # French translation
 ├── Core/
 │   ├── Init.lua           # Namespace, module registry, event dispatcher, defaults
-│   ├── Util.lua           # Print/Notify/Debug helpers, debug memory output, defaults merge
+│   ├── Util.lua           # Print/Notify/Debug helpers, debug memory output, defaults merge, dropdown menus built on demand
 │   ├── Compat.lua         # Client differences: names with or without realm, ruleset
 │   ├── Names.lua          # Character names, shared with the other Gryphon addons
 │   ├── OptionsPanel.lua   # Options page with own controls on a canvas (shared with the Gryphon addons)
@@ -105,6 +111,8 @@ GryphonCraft/
     ├── ItemTooltip.lua    # Item tooltip line naming the own characters that can craft the item
     ├── ShoppingList.lua   # Shopping list data: recipes with counts, reagents added up ("/gryphoncraft list")
     ├── ShoppingListFrame.lua # Shopping list window: recipes with editable counts, reagents owned/needed, docking
+    ├── CraftLog.lua       # Crafting log data: what the own characters crafted, account-wide
+    ├── CraftLogFrame.lua  # Crafting log tab and page in the profession window, search and filters
     ├── AuctionHouseButton.lua # Button next to the auction house search box that opens the shopping list
     ├── ProfessionsButton.lua # Profession window buttons: add (next to "Create"), open (next to chat link)
     └── Options.lua        # Options page in the game settings ("/gryphoncraft options")

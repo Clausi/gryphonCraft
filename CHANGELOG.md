@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Crafting log: a new tab on the right of the profession window (above the WhatsTraining tab, if
+  installed) lists what your characters crafted, newest first, with character, profession and
+  time. Repeated crafts of a recipe are one entry with the total. A search box and a filter for
+  character, profession and period narrow the list. Entries are kept for 30 days (option).
+
+### Added
+
 - With Auctionator installed, the Auctionator icon next to "Clear" in the shopping list exports the
   reagents you still need to buy (missing and not on your other characters) with their amounts as
   the Auctionator shopping list "GryphonCraft". A new export replaces the old one (option).

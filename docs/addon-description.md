@@ -18,6 +18,8 @@ Improves the default profession window of World of Warcraft Forever, without rep
   engineer, the shopping list shows it, and one click adds that recipe with the ore it needs.
 - **Who can craft it:** item tooltips name your characters that can craft the item. When you log
   in, GryphonCraft tells you which recipes on the shopping list this character crafts.
+- **Crafting log:** a tab in the profession window lists what all your characters crafted, with a
+  search box and filters for character, profession and period.
 - **Syndicator (optional):** with Syndicator installed, the shopping list shows in blue how many of
   a reagent are in your bank and mail and on your other characters you can send items to.
 - **Auctionator (optional):** with Auctionator installed, the shopping list shows what the missing
