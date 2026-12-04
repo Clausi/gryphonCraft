@@ -7,6 +7,8 @@ local L = ns.L
 --   number in Blizzard's amount box (at least 1) to the shopping list and opens it; a right-click
 --   only opens or closes the list. Its visibility follows SchematicForm:Init (hooksecurefunc),
 --   which runs on every recipe selection.
+-- - A note icon left of the amount box adds the recipe with that amount to an order: a menu lists the open
+--   orders and "New order..." (Modules/OrdersFrame.lua). It is shown with the add button.
 --
 -- Blizzard_Professions is load on demand; Blizzard's controls are not changed.
 local ProfessionsButton = ns:RegisterModule("ProfessionsButton")
@@ -16,10 +18,13 @@ local BUTTON_SIZE = 24
 -- Centered in the gap between the amount box (its arrow button) and "Create" on Forever.
 local BUTTON_GAP = -14
 local PLUS_SIZE = 14
+-- Left of the amount box's decrement arrow, in the gap to "Create All" on Forever.
+local ORDER_BUTTON_GAP = -36
+local ORDER_ICON = "Interface\\Icons\\INV_Misc_Note_01"
 
 local ICON = ns.modules.ShoppingList.ICON
 
-local button, openButton
+local button, orderButton, openButton
 
 local function GetCraftingPage()
     return ProfessionsFrame and ProfessionsFrame.CraftingPage
@@ -33,7 +38,9 @@ end
 
 local function UpdateButton()
     local page = GetCraftingPage()
-    button:SetShown(CanAddRecipe(page.SchematicForm:GetRecipeInfo()))
+    local canAdd = CanAddRecipe(page.SchematicForm:GetRecipeInfo())
+    button:SetShown(canAdd)
+    orderButton:SetShown(canAdd)
 end
 
 -- Blizzard's amount box is 0 and disabled when nothing can be crafted, so it falls back to 1; the
@@ -70,23 +77,29 @@ local function OnEnter(self)
     GameTooltip:Show()
 end
 
-local function CreateButton(page)
-    button = CreateFrame("Button", nil, page)
-    button:SetSize(BUTTON_SIZE, BUTTON_SIZE)
-    -- Follows "Create" when Blizzard moves it (minimized window, gamepad layout).
-    button:SetPoint("RIGHT", page.CreateButton, "LEFT", BUTTON_GAP, 0)
-    button:SetNormalTexture(ICON)
-    button:SetPushedTexture(ICON)
-    button:GetPushedTexture():SetVertexColor(0.7, 0.7, 0.7)
-    button:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
+-- A square icon button with a slot border.
+local function CreateIconButton(page, icon)
+    local iconButton = CreateFrame("Button", nil, page)
+    iconButton:SetSize(BUTTON_SIZE, BUTTON_SIZE)
+    iconButton:SetNormalTexture(icon)
+    iconButton:SetPushedTexture(icon)
+    iconButton:GetPushedTexture():SetVertexColor(0.7, 0.7, 0.7)
+    iconButton:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
     -- Cuts off the icon's own border, the frame below draws one.
-    button:GetNormalTexture():SetTexCoord(0.08, 0.92, 0.08, 0.92)
-    button:GetPushedTexture():SetTexCoord(0.08, 0.92, 0.08, 0.92)
+    iconButton:GetNormalTexture():SetTexCoord(0.08, 0.92, 0.08, 0.92)
+    iconButton:GetPushedTexture():SetTexCoord(0.08, 0.92, 0.08, 0.92)
 
-    local border = button:CreateTexture(nil, "OVERLAY")
+    local border = iconButton:CreateTexture(nil, "OVERLAY")
     border:SetTexture("Interface\\Buttons\\UI-Quickslot2")
     border:SetPoint("TOPLEFT", -BUTTON_SIZE * 0.4, BUTTON_SIZE * 0.4)
     border:SetPoint("BOTTOMRIGHT", BUTTON_SIZE * 0.4, -BUTTON_SIZE * 0.4)
+    return iconButton
+end
+
+local function CreateButton(page)
+    button = CreateIconButton(page, ICON)
+    -- Follows "Create" when Blizzard moves it (minimized window, gamepad layout).
+    button:SetPoint("RIGHT", page.CreateButton, "LEFT", BUTTON_GAP, 0)
 
     -- A plus in the corner tells it apart from the open button next to the link button: it adds.
     local plus = button:CreateTexture(nil, "OVERLAY", nil, 1)
@@ -99,6 +112,31 @@ local function CreateButton(page)
     button:SetScript("OnEnter", OnEnter)
     button:SetScript("OnLeave", GameTooltip_Hide)
     button:Hide()
+end
+
+local function OnOrderClick(self)
+    local page = GetCraftingPage()
+    local form = page.SchematicForm
+    local recipeInfo = form:GetRecipeInfo()
+    if CanAddRecipe(recipeInfo) then
+        ns.modules.OrdersFrame:ShowRecipeMenu(self, recipeInfo, form:GetCurrentRecipeLevel(), GetAmount(page))
+    end
+end
+
+local function OnOrderEnter(self)
+    GameTooltip:SetOwner(self, "ANCHOR_TOP")
+    GameTooltip:SetText(L["ORDER_ADD"])
+    GameTooltip:AddLine(L["ORDER_ADD_TOOLTIP"], 1, 1, 1, true)
+    GameTooltip:Show()
+end
+
+local function CreateOrderButton(page)
+    orderButton = CreateIconButton(page, ORDER_ICON)
+    orderButton:SetPoint("RIGHT", page.CreateMultipleInputBox, "LEFT", ORDER_BUTTON_GAP, 0)
+    orderButton:SetScript("OnClick", OnOrderClick)
+    orderButton:SetScript("OnEnter", OnOrderEnter)
+    orderButton:SetScript("OnLeave", GameTooltip_Hide)
+    orderButton:Hide()
 end
 
 -- Right of the chat link button. A child of the skill bar, so it is hidden with it (minimized
@@ -114,6 +152,7 @@ local function Setup()
         return
     end
     CreateButton(page)
+    CreateOrderButton(page)
     CreateOpenButton(page)
     hooksecurefunc(page.SchematicForm, "Init", UpdateButton)
     UpdateButton()

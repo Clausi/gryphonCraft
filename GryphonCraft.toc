@@ -6,7 +6,7 @@
 ## Category: Professions
 ## Author: cklausl
 ## Version: 0.1.1
-## OptionalDeps: Syndicator, Auctionator
+## OptionalDeps: Syndicator, Auctionator, GryphonMail
 ## SavedVariables: GryphonCraftDB
 ## SavedVariablesPerCharacter: GryphonCraftCharDB
 ## IconTexture: Interface\Icons\Trade_BlackSmithing
@@ -29,13 +29,18 @@ Core\OptionsPanel.lua
 
 # Modules
 Modules\Characters.lua
+Modules\Contacts.lua
 Modules\Professions.lua
 Modules\ItemTooltip.lua
 Modules\ShoppingList.lua
 Modules\ShoppingListFrame.lua
 Modules\CraftLog.lua
+Modules\Orders.lua
 Modules\TradeLog.lua
+Modules\OrderDialog.lua
 Modules\CraftLogFrame.lua
+Modules\OrdersFrame.lua
+Modules\TradeOrderButton.lua
 Modules\ProfessionsButton.lua
 Modules\AuctionHouseButton.lua
 Modules\Options.lua

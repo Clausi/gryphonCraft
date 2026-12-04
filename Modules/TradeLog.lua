@@ -6,7 +6,8 @@ local _, ns = ...
 -- given is what the logged-in character traded away, received what it got. enchant is the item in
 -- the "will not be traded" slot when an enchantment was applied to it: given.enchant is the
 -- partner's item the logged-in character enchanted, received.enchant its own item the partner
--- enchanted. orderID stays nil until orders exist (see the order model).
+-- enchanted. orderID is the order chosen at the trade window (Modules/TradeOrderButton.lua), else
+-- the partner's open order when there is exactly one (Modules/Orders.lua).
 --
 -- The trade window's contents are read whenever one side accepts (TRADE_ACCEPT_UPDATE): any change
 -- of items or gold resets both accepts, so the state at the last accept is what is traded. When the
@@ -29,6 +30,8 @@ local KEEP_AFTER_CLOSE = 2
 local partner
 local accepted
 local closedAt
+-- Order chosen for the open trade: an order id, false for none, nil to pick it automatically.
+local chosenOrder
 
 local function IsUsableString(value)
     return type(value) == "string" and not issecretvalue(value) and value ~= ""
@@ -96,6 +99,11 @@ local function OnInfoMessage(_, _, message)
     if not character or (IsEmpty(trade.given) and IsEmpty(trade.received)) then
         return
     end
+    local orderID = chosenOrder
+    if orderID == nil then
+        local order = ns.modules.Orders:FindForTrade(partner)
+        orderID = order and order.id
+    end
     CraftLog:AddEntry({
         kind = CraftLog.KIND_TRADE,
         time = time(),
@@ -103,6 +111,7 @@ local function OnInfoMessage(_, _, message)
         partner = partner,
         given = trade.given,
         received = trade.received,
+        orderID = orderID or nil,
     })
 end
 
@@ -110,6 +119,7 @@ local function OnTradeShow()
     partner = GetPartnerName()
     accepted = nil
     closedAt = nil
+    chosenOrder = nil
 end
 
 -- 1 while that side has accepted. A reset to 0 (a change, or the trade completing) keeps the last
@@ -122,6 +132,20 @@ local function OnAcceptUpdate(_, playerAccepted, targetAccepted)
             accepted = trade
         end
     end
+end
+
+-- Partner of the open trade, nil when none is open or the name is not known.
+function TradeLog:GetPartner()
+    return partner
+end
+
+-- Order the open trade is logged for: an order id, false for none, nil for automatic.
+function TradeLog:GetChosenOrder()
+    return chosenOrder
+end
+
+function TradeLog:SetChosenOrder(orderID)
+    chosenOrder = orderID
 end
 
 function TradeLog:OnInitialize()

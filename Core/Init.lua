@@ -30,6 +30,11 @@ ns.defaults = {
     -- entries are kept.
     craftLog = {},
     craftLogRetentionDays = 30,
+    -- Crafting orders for customers (Modules/Orders.lua), oldest first, and the id of the next one.
+    orders = {},
+    nextOrderID = 1,
+    -- Button in the trade window that creates an order or picks the order of the trade.
+    tradeOrderButton = true,
     -- Button in the shopping list that exports the reagents to buy to Auctionator.
     auctionatorExport = true,
     -- Item tooltips name the own characters that can craft the item (Modules/ItemTooltip.lua).
