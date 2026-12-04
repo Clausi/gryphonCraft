@@ -118,6 +118,12 @@ function ShoppingList:Add(recipeInfo, recipeLevel, count)
         ns.modules.Characters:GetPlayerName())
 end
 
+-- Adds count crafts of a stored recipe (e.g. of an order) for its crafter, like Add. Returns the
+-- entry, or nil if the recipe has no required reagents.
+function ShoppingList:AddRecipe(recipeID, recipeLevel, count, name, icon, crafter)
+    return AddRecipe(recipeID, recipeLevel, count, name, icon, crafter)
+end
+
 -- Adds the recipe of a crafter (an entry of Professions:GetCrafters) that makes a reagent on the
 -- list, with enough crafts for what is still missing (at least 1). What it crafts counts towards
 -- the reagent.

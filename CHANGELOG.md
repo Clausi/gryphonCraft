@@ -9,6 +9,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Orders: keep track of what you craft for other players (or your own characters). A new
+  "Orders" tab on the log page lists each order with its customer, recipes and progress. Add the
+  selected recipe to an order with the new note button next to the amount in the profession
+  window, create an order from a trade with a right-click in the log, or with the new "Order"
+  button in the trade window (option). Crafts count for the oldest open order that needs the
+  recipe; a trade counts for the order picked at the trade window, else for the partner's only
+  open order. A right-click on a log entry links it to another order. An order is "ready to close"
+  once everything is crafted and something was given to the customer; you close it yourself.
+  Entries of open orders stay in the log beyond its retention. While typing the customer, group
+  members, friends, recent allies, guild members, GryphonMail's favorites and your characters are
+  suggested. A right-click on an order or one of its recipes adds the crafts still needed to the
+  shopping list. The number of crafts of a recipe can be changed in the order list (the amount in
+  the profession window is locked while reagents are missing).
+
 - Trade log: completed trades of your characters appear in the log of the profession window, with
   the trade partner, the items and gold received and given, and enchantments in the "will not be
   traded" slot. The tooltip lists everything; a new filter shows only crafts or only trades, and

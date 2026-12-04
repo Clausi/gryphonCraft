@@ -96,6 +96,14 @@ local function AddCraftLog()
         function(value)
             CraftLog:SetRetentionDays(value)
         end)
+    local TradeOrderButton = ns.modules.TradeOrderButton
+    panel:AddCheckbox(L["OPTIONS_TRADE_ORDER_BUTTON"], L["OPTIONS_TRADE_ORDER_BUTTON_TOOLTIP"],
+        function()
+            return TradeOrderButton:IsEnabled()
+        end,
+        function(value)
+            TradeOrderButton:SetEnabled(value)
+        end)
 end
 
 function Options:OnInitialize()

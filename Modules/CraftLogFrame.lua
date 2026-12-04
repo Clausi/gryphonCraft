@@ -4,7 +4,8 @@ local L = ns.L
 -- Crafting and trade log in the profession window: an own side tab below the profession tabs opens
 -- a page over the window with the entries of Modules/CraftLog.lua (crafts and trades), newest first,
 -- a search box (item, recipe, character and trade partner names) and a filter dropdown (kind,
--- character, profession, period), like GryphonMail's log.
+-- character, profession, period), like GryphonMail's log. Two tabs at the top switch between the
+-- log and the orders (Modules/OrdersFrame.lua); a right-click on a log entry links it to an order.
 --
 -- The tab uses Blizzard's side tab template like the profession tabs and the WhatsTraining tab. It
 -- sits above WhatsTraining's tab when that is at the bottom right (its default), else in its place.
@@ -23,6 +24,7 @@ local TAB_BOTTOM_OFFSET, TAB_SPACING = 10, 2
 -- The page leaves the window's border and title bar free, like WhatsTraining's page.
 local PAGE_INSET_LEFT, PAGE_INSET_TOP, PAGE_INSET_RIGHT, PAGE_INSET_BOTTOM = 3, -24, -3, 3
 local HEADER_HEIGHT = 44
+local VIEW_LOG, VIEW_ORDERS = "log", "orders"
 local SEARCH_WIDTH, SEARCH_HEIGHT = 200, 20
 local DROPDOWN_WIDTH = 90
 local ROW_HEIGHT, ICON_SIZE = 32, 28
@@ -30,8 +32,10 @@ local SECONDS_PER_DAY = 24 * 60 * 60
 -- Periods of the filter, in days; 0 is today (since midnight).
 local PERIODS = { 0, 7, 30 }
 
-local professionsFrame, tab, page, scrollBox, dataProvider
+local professionsFrame, tab, page, logView, scrollBox, dataProvider
 local refreshPending = false
+local currentView = VIEW_LOG
+local SelectView, CreateTabs, HidePage
 
 -- Active filters; nil means all.
 local filter = { query = "", kind = nil, character = nil, profession = nil, period = nil }
@@ -126,16 +130,20 @@ local function GetDistinct(field, initial)
     return values
 end
 
+local function GetOrdersFrame()
+    return ns.modules.OrdersFrame
+end
+
 local function Refresh()
     refreshPending = false
-    if not (page and page:IsShown()) then
+    if not (logView and logView:IsVisible()) then
         return
     end
     local entries = GetVisibleEntries()
     dataProvider:Flush()
     dataProvider:InsertTable(entries)
-    page.Empty:SetText(#CraftLog:GetEntries() == 0 and L["CRAFT_LOG_EMPTY"] or L["CRAFT_LOG_EMPTY_FILTERED"])
-    page.Empty:SetShown(#entries == 0)
+    logView.Empty:SetText(#CraftLog:GetEntries() == 0 and L["CRAFT_LOG_EMPTY"] or L["CRAFT_LOG_EMPTY_FILTERED"])
+    logView.Empty:SetShown(#entries == 0)
 end
 
 -- All known characters of the account (Modules/Characters.lua), also those without entries yet.
@@ -183,6 +191,16 @@ local function ShowTradeTooltip(entry)
     AddSideLines(L["TRADE_LOG_GIVEN"], entry.given)
 end
 
+-- "Order: Customer #3" for a linked entry, and how to change it.
+local function AddOrderLines(entry)
+    local order = ns.modules.Orders:Get(entry.orderID)
+    if order then
+        GameTooltip:AddLine(format(L["ORDER_ENTRY"], ns.modules.Orders:GetTitle(order), order.id),
+            LIGHTBLUE_FONT_COLOR:GetRGB())
+    end
+    GameTooltip:AddLine(L["ORDER_ENTRY_HINT"], GRAY_FONT_COLOR:GetRGB())
+end
+
 local function ShowEntryTooltip(row)
     local entry = row.entry
     if not entry then
@@ -191,6 +209,8 @@ local function ShowEntryTooltip(row)
     GameTooltip:SetOwner(row, "ANCHOR_RIGHT")
     if entry.kind == CraftLog.KIND_TRADE then
         ShowTradeTooltip(entry)
+        GameTooltip:AddLine(" ")
+        AddOrderLines(entry)
         GameTooltip:Show()
         return
     end
@@ -202,12 +222,18 @@ local function ShowEntryTooltip(row)
     GameTooltip:AddLine(" ")
     GameTooltip:AddLine(format(L["CRAFT_LOG_CRAFTED_BY"], entry.quantity, Characters:ColorizeName(entry.character),
         date(L["CRAFT_LOG_DATE_FORMAT"], entry.time)), 1, 1, 1, true)
+    AddOrderLines(entry)
     GameTooltip:Show()
 end
 
--- Shift-click links the item in chat, Ctrl-click shows it in the dressing room.
-local function OnEntryClick(row)
+-- Shift-click links the item in chat, Ctrl-click shows it in the dressing room; a right-click opens
+-- the order menu.
+local function OnEntryClick(row, mouseButton)
     local entry = row.entry
+    if entry and mouseButton == "RightButton" then
+        GetOrdersFrame():ShowEntryMenu(row, entry)
+        return
+    end
     if entry and entry.itemID and IsModifiedClick() then
         local link = select(2, C_Item.GetItemInfo(entry.itemID))
         if link then
@@ -218,6 +244,7 @@ end
 
 local function CreateRowContent(row)
     row:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
+    row:RegisterForClicks("LeftButtonUp", "RightButtonUp")
     row.Icon = row:CreateTexture(nil, "ARTWORK")
     row.Icon:SetSize(ICON_SIZE, ICON_SIZE)
     row.Icon:SetPoint("LEFT", 2, 0)
@@ -280,7 +307,7 @@ local function InitTradeRow(row, entry)
     if given then
         details = details .. separator .. format(L["TRADE_LOG_GIVEN_SHORT"], given)
     end
-    row.Details:SetText(details)
+    row.Details:SetText(details .. GetOrdersFrame():FormatEntryOrder(entry))
     row.Date:SetText(date(L["CRAFT_LOG_DATE_FORMAT"], entry.time))
 end
 
@@ -314,7 +341,7 @@ local function InitRow(row, entry)
     if entry.profession then
         details = details .. GRAY_FONT_COLOR:WrapTextInColorCode(" - " .. entry.profession)
     end
-    row.Details:SetText(details)
+    row.Details:SetText(details .. GetOrdersFrame():FormatEntryOrder(entry))
     row.Date:SetText(date(L["CRAFT_LOG_DATE_FORMAT"], entry.time))
 end
 
@@ -364,6 +391,7 @@ local function CreateFilters()
     searchBox:HookScript("OnTextChanged", function(box)
         local query = strtrim(box:GetText() or ""):lower()
         if query ~= filter.query then
+            GetOrdersFrame():SetQuery(query)
             SetFilter("query", query)
         end
     end)
@@ -377,6 +405,10 @@ local function CreateFilters()
     searchBox:SetPoint("RIGHT", dropdown, "LEFT", -10, 0)
     ns.SetupMenuOnDemand(dropdown, function(_, rootDescription)
         rootDescription:SetTag("MENU_GRYPHONCRAFT_LOG_FILTER")
+        if currentView == VIEW_ORDERS then
+            GetOrdersFrame():SetupFilterMenu(rootDescription)
+            return
+        end
         AddFilterMenu(rootDescription, L["CRAFT_LOG_FILTER_KIND"], "kind", KINDS, FormatKind)
         AddFilterMenu(rootDescription, L["CRAFT_LOG_FILTER_CHARACTER"], "character",
             GetDistinct("character", GetCharacterNames()),
@@ -388,11 +420,49 @@ local function CreateFilters()
     end)
     -- The template's reset button (shown while a filter is active) goes back to all entries.
     dropdown:SetIsDefaultCallback(function()
+        if currentView == VIEW_ORDERS then
+            return GetOrdersFrame():IsDefaultFilter()
+        end
         return filter.kind == nil and filter.character == nil and filter.profession == nil
             and filter.period == nil
     end)
-    dropdown:SetDefaultCallback(ResetFilters)
+    dropdown:SetDefaultCallback(function()
+        if currentView == VIEW_ORDERS then
+            GetOrdersFrame():ResetFilters()
+        else
+            ResetFilters()
+        end
+    end)
     page.FilterDropdown = dropdown
+end
+
+-- Shows the log or the orders below the shared header.
+function SelectView(name)
+    currentView = name
+    page.LogTab:SetSelected(name == VIEW_LOG)
+    page.OrdersTab:SetSelected(name == VIEW_ORDERS)
+    logView:SetShown(name == VIEW_LOG)
+    page.OrdersView:SetShown(name == VIEW_ORDERS)
+    page.FilterDropdown:ValidateResetState()
+end
+
+local function CreateViewTab(text, viewName)
+    local viewTab = CreateFrame("Button", nil, page, "MinimalTabTemplate")
+    viewTab.Text:SetText(text)
+    viewTab:SetWidth(viewTab.Text:GetStringWidth() + 40)
+    -- The template's click toggles the selection; a tab only selects its view.
+    viewTab:SetScript("OnClick", function()
+        SelectView(viewName)
+    end)
+    return viewTab
+end
+
+-- "Crafting & Trade Log" and "Orders" at the header's top left, in place of a title.
+function CreateTabs()
+    page.LogTab = CreateViewTab(L["CRAFT_LOG_TITLE"], VIEW_LOG)
+    page.LogTab:SetPoint("BOTTOMLEFT", page, "TOPLEFT", 12, -HEADER_HEIGHT + 2)
+    page.OrdersTab = CreateViewTab(L["ORDER_TITLE"], VIEW_ORDERS)
+    page.OrdersTab:SetPoint("BOTTOMLEFT", page.LogTab, "BOTTOMRIGHT", 0, 0)
 end
 
 local function CreatePage()
@@ -415,16 +485,16 @@ local function CreatePage()
     art:SetAtlas("Profession-Background-Overview")
     art:SetAllPoints()
 
-    page.Title = page:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
-    page.Title:SetPoint("LEFT", page, "TOPLEFT", 16, -HEADER_HEIGHT / 2)
-    page.Title:SetText(L["CRAFT_LOG_TITLE"])
-
+    CreateTabs()
     CreateFilters()
 
-    scrollBox = CreateFrame("Frame", nil, page, "WowScrollBoxList")
-    scrollBox:SetPoint("TOPLEFT", 12, -HEADER_HEIGHT)
+    logView = CreateFrame("Frame", nil, page)
+    logView:SetPoint("TOPLEFT", 0, -HEADER_HEIGHT)
+    logView:SetPoint("BOTTOMRIGHT")
+    scrollBox = CreateFrame("Frame", nil, logView, "WowScrollBoxList")
+    scrollBox:SetPoint("TOPLEFT", 12, 0)
     scrollBox:SetPoint("BOTTOMRIGHT", -28, 10)
-    local scrollBar = CreateFrame("EventFrame", nil, page, "MinimalScrollBar")
+    local scrollBar = CreateFrame("EventFrame", nil, logView, "MinimalScrollBar")
     scrollBar:SetPoint("TOPLEFT", scrollBox, "TOPRIGHT", 8, 0)
     scrollBar:SetPoint("BOTTOMLEFT", scrollBox, "BOTTOMRIGHT", 8, 0)
     local view = CreateScrollBoxListLinearView()
@@ -434,13 +504,16 @@ local function CreatePage()
     dataProvider = CreateDataProvider()
     scrollBox:SetDataProvider(dataProvider)
 
-    page.Empty = page:CreateFontString(nil, "ARTWORK", "GameFontDisable")
-    page.Empty:SetPoint("CENTER", scrollBox, "CENTER")
-
+    logView.Empty = logView:CreateFontString(nil, "ARTWORK", "GameFontDisable")
+    logView.Empty:SetPoint("CENTER", scrollBox, "CENTER")
+    logView:SetScript("OnShow", Refresh)
     page:SetScript("OnShow", Refresh)
+
+    page.OrdersView = GetOrdersFrame():CreateView(page, HEADER_HEIGHT)
+    SelectView(currentView)
 end
 
-local function HidePage()
+function HidePage()
     if page then
         page:Hide()
     end
@@ -490,7 +563,7 @@ local function CreateTab()
     tab:EnableMouse(true)
     tab:SetFillToInterior(true)
     tab.Icon:SetTexture(TAB_ICON)
-    tab.tooltipText = L["CRAFT_LOG_TITLE"]
+    tab.tooltipText = L["CRAFT_LOG_TAB_TOOLTIP"]
     tab:SetChecked(false)
     tab:SetCustomOnMouseUpHandler(function(_, button, upInside)
         if button ~= "LeftButton" or not upInside then
@@ -503,6 +576,15 @@ local function CreateTab()
         end
     end)
     UpdateTabPosition()
+end
+
+-- "3 items, enchantment, 5g" for one side of a trade, nil when nothing went that way.
+function CraftLogFrame:SummarizeSide(side)
+    return SummarizeSide(side)
+end
+
+function CraftLogFrame:HidePage()
+    HidePage()
 end
 
 -- Called once Blizzard_Professions is loaded (Modules/ProfessionsButton.lua).

@@ -35,6 +35,18 @@ A World of Warcraft addon that improves the default profession window.
   and gold received and given, and enchantments in the "will not be traded" slot. A filter shows
   only crafts or only trades; the search also finds partners and traded items. Cancelled trades are
   not logged.
+- **Orders:** the "Orders" tab of the log page lists orders for customers (other players or own
+  characters) with their recipes and progress. Create one and add the selected recipe with the
+  note button next to the amount in the profession window, from a trade with a right-click in the
+  log, or with the "Order" button in the trade window (option), which also picks the order the
+  trade counts for. Crafts count for the oldest open order that needs the recipe, trades for the
+  partner's only open order; a right-click on a log entry changes it. A click on a recipe of an
+  order selects and crafts the rest; its number of crafts is changed with the box and "+"/"-" on
+  its row. Orders are closed by hand ("ready to close" once all is
+  crafted and something was given); closed orders are kept as long as the log. The customer field
+  suggests group members, friends, recent allies, guild members, GryphonMail's favorites (if
+  installed) and your characters. A right-click on an order or a recipe of it adds the crafts still
+  needed to the shopping list.
 - **Syndicator (optional):** with [Syndicator](https://www.curseforge.com/wow/addons/syndicator)
   installed, a reagent on the shopping list shows in blue how many are elsewhere: in the bank and
   mail of the logged-in character and in the bags, bank and mail of your other characters of the
@@ -112,15 +124,20 @@ GryphonCraft/
 │   └── Main.lua           # Bootstrap: saved variables, module lifecycle, slash commands
 └── Modules/
     ├── Characters.lua     # Own characters account-wide: faction, ruleset ("/gryphoncraft chars")
+    ├── Contacts.lua       # Group members, friends, recent allies, guild, GryphonMail favorites
     ├── Professions.lua    # Professions of the own characters and the items they can craft
     ├── ItemTooltip.lua    # Item tooltip line naming the own characters that can craft the item
     ├── ShoppingList.lua   # Shopping list data: recipes with counts, reagents added up ("/gryphoncraft list")
     ├── ShoppingListFrame.lua # Shopping list window: recipes with editable counts, reagents owned/needed, docking
     ├── CraftLog.lua       # Crafting and trade log data: what the own characters crafted, account-wide
+    ├── Orders.lua         # Orders for customers: recipes, status, linking crafts and trades
     ├── TradeLog.lua       # Records completed trades into the log
+    ├── OrderDialog.lua    # Dialog for the customer and note of an order
     ├── CraftLogFrame.lua  # Crafting log tab and page in the profession window, search and filters
+    ├── OrdersFrame.lua    # Orders view of the log page and the order menus
+    ├── TradeOrderButton.lua # "Order" button in the trade window
     ├── AuctionHouseButton.lua # Button next to the auction house search box that opens the shopping list
-    ├── ProfessionsButton.lua # Profession window buttons: add (next to "Create"), open (next to chat link)
+    ├── ProfessionsButton.lua # Profession window buttons: add, add to order, open (next to chat link)
     └── Options.lua        # Options page in the game settings ("/gryphoncraft options")
 ```
 

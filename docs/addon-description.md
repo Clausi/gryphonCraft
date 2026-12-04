@@ -21,6 +21,9 @@ Improves the default profession window of World of Warcraft Forever, without rep
 - **Crafting & trade log:** a tab in the profession window lists what all your characters crafted
   and traded (with whom, items and gold in both directions), with a search box and filters for
   kind, character, profession and period.
+- **Orders:** track what you craft for others. Add recipes to an order from the profession
+  window, create orders from a trade or right in the trade window, and see per order what is
+  crafted and what was traded. Crafts and trades link to the right order automatically.
 - **Syndicator (optional):** with Syndicator installed, the shopping list shows in blue how many of
   a reagent are in your bank and mail and on your other characters you can send items to.
 - **Auctionator (optional):** with Auctionator installed, the shopping list shows what the missing
