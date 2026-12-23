@@ -356,21 +356,21 @@ local function ResetFilters()
 end
 
 -- One submenu per filter, each with "All" first. The values are read while the menu opens.
-local function AddFilterMenu(rootDescription, label, key, values, getText)
-    local submenu = rootDescription:CreateButton(label)
+local function AddFilterMenu(root, label, key, values, getText)
+    local submenu = root:AddSubmenu(label)
     local function IsSelected(value)
         return filter[key] == value
     end
     local function Select(value)
         SetFilter(key, value)
     end
-    submenu:CreateRadio(L["CRAFT_LOG_ALL"], function()
-        return filter[key] == nil
-    end, function()
+    submenu:AddButton(L["CRAFT_LOG_ALL"], function()
         SetFilter(key, nil)
-    end)
+    end):SetRadio(filter[key] == nil)
     for _, value in ipairs(values) do
-        submenu:CreateRadio(getText and getText(value) or value, IsSelected, Select, value)
+        submenu:AddButton(getText and getText(value) or value, function()
+            Select(value)
+        end):SetRadio(IsSelected(value))
     end
 end
 
@@ -397,42 +397,41 @@ local function CreateFilters()
     end)
     page.SearchBox = searchBox
 
-    local dropdown = CreateFrame("DropdownButton", nil, page, "WowStyle1FilterDropdownTemplate")
-    -- The template sizes itself to its text; a fixed width keeps it next to the search box.
-    dropdown.resizeToText = false
-    dropdown:SetWidth(DROPDOWN_WIDTH)
-    dropdown:SetPoint("TOPRIGHT", page, "TOPRIGHT", -12, -(HEADER_HEIGHT - 18) / 2)
-    searchBox:SetPoint("RIGHT", dropdown, "LEFT", -10, 0)
-    ns.SetupMenuOnDemand(dropdown, function(_, rootDescription)
-        rootDescription:SetTag("MENU_GRYPHONCRAFT_LOG_FILTER")
+    local function GenerateMenu(root)
         if currentView == VIEW_ORDERS then
-            GetOrdersFrame():SetupFilterMenu(rootDescription)
+            GetOrdersFrame():SetupFilterMenu(root)
             return
         end
-        AddFilterMenu(rootDescription, L["CRAFT_LOG_FILTER_KIND"], "kind", KINDS, FormatKind)
-        AddFilterMenu(rootDescription, L["CRAFT_LOG_FILTER_CHARACTER"], "character",
+        AddFilterMenu(root, L["CRAFT_LOG_FILTER_KIND"], "kind", KINDS, FormatKind)
+        AddFilterMenu(root, L["CRAFT_LOG_FILTER_CHARACTER"], "character",
             GetDistinct("character", GetCharacterNames()),
             function(name)
                 return Characters:ColorizeName(name)
             end)
-        AddFilterMenu(rootDescription, L["CRAFT_LOG_FILTER_PROFESSION"], "profession", GetDistinct("profession"))
-        AddFilterMenu(rootDescription, L["CRAFT_LOG_FILTER_PERIOD"], "period", PERIODS, FormatPeriod)
-    end)
-    -- The template's reset button (shown while a filter is active) goes back to all entries.
-    dropdown:SetIsDefaultCallback(function()
+        AddFilterMenu(root, L["CRAFT_LOG_FILTER_PROFESSION"], "profession", GetDistinct("profession"))
+        AddFilterMenu(root, L["CRAFT_LOG_FILTER_PERIOD"], "period", PERIODS, FormatPeriod)
+    end
+    -- The reset button (shown while a filter is active) goes back to all entries.
+    local function IsDefault()
         if currentView == VIEW_ORDERS then
             return GetOrdersFrame():IsDefaultFilter()
         end
         return filter.kind == nil and filter.character == nil and filter.profession == nil
             and filter.period == nil
-    end)
-    dropdown:SetDefaultCallback(function()
+    end
+    local function Reset()
         if currentView == VIEW_ORDERS then
             GetOrdersFrame():ResetFilters()
         else
             ResetFilters()
         end
-    end)
+    end
+    -- Own menu (Core/Menu.lua): Blizzard's menu frames are shared with its own menus and would be
+    -- tainted by this one.
+    local dropdown = ns.Menu.CreateFilterButton(page, nil, GenerateMenu, IsDefault, Reset)
+    dropdown:SetWidth(DROPDOWN_WIDTH)
+    dropdown:SetPoint("TOPRIGHT", page, "TOPRIGHT", -12, -(HEADER_HEIGHT - 18) / 2)
+    searchBox:SetPoint("RIGHT", dropdown, "LEFT", -10, 0)
     page.FilterDropdown = dropdown
 end
 
@@ -443,7 +442,7 @@ function SelectView(name)
     page.OrdersTab:SetSelected(name == VIEW_ORDERS)
     logView:SetShown(name == VIEW_LOG)
     page.OrdersView:SetShown(name == VIEW_ORDERS)
-    page.FilterDropdown:ValidateResetState()
+    page.FilterDropdown:UpdateReset()
 end
 
 local function CreateViewTab(text, viewName)

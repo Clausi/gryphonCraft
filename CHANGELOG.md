@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Blizzard menus (e.g. the damage meter dropdowns) could fail in combat with a secret value error
+  after a GryphonCraft menu had been opened. The filter menu of the craft log and the order menus
+  are now own menus.
+
 ## [0.2.0] - 2026-12-05
 
 ### Added

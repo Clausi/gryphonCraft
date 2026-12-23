@@ -28,6 +28,7 @@ read_globals = {
 
     -- API
     "C_AddOns",
+    "C_Texture",
     "C_ClassColor",
     "C_GameRules",
     "Constants",
@@ -74,13 +75,12 @@ read_globals = {
     "IsShiftKeyDown",
     "HandleModifiedItemClick",
     "PlaySound",
+    "GetCursorPosition",
 
     -- UI helpers
     "Settings",
     "ProfessionsUtil",
     "GameTooltip_Hide",
-    "DropdownButtonMixin",
-    "MenuUtil",
     "CreateScrollBoxListLinearView",
     "ScrollUtil",
     "CreateDataProvider",
@@ -106,6 +106,7 @@ read_globals = {
 
     -- Constants and global strings
     "SOUNDKIT",
+    "FILTER",
     "ITEM_QUALITY_COLORS",
     "RETRIEVING_ITEM_INFO",
     "ERR_TRADE_COMPLETE",
