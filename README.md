@@ -116,11 +116,12 @@ GryphonCraft/
 │   └── frFR.lua           # French translation
 ├── Core/
 │   ├── Init.lua           # Namespace, module registry, event dispatcher, defaults
-│   ├── Util.lua           # Print/Notify/Debug helpers, debug memory output, defaults merge, dropdown menus built on demand
+│   ├── Util.lua           # Print/Notify/Debug helpers, debug memory output, defaults merge
 │   ├── Compat.lua         # Client differences: names with or without realm, ruleset
 │   ├── Names.lua          # Character names, shared with the other Gryphon addons
 │   ├── Suggestions.lua    # Name suggestions below an edit box, shared with the other Gryphon addons
 │   ├── OptionsPanel.lua   # Options page with own controls on a canvas (shared with the Gryphon addons)
+│   ├── Menu.lua           # Own dropdown and context menus (shared with the Gryphon addons, no Blizzard menus)
 │   └── Main.lua           # Bootstrap: saved variables, module lifecycle, slash commands
 └── Modules/
     ├── Characters.lua     # Own characters account-wide: faction, ruleset ("/gryphoncraft chars")

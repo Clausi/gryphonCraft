@@ -133,15 +133,14 @@ end
 
 -- Menu of the profession window's order button: the open orders, then "New order...".
 function OrdersFrame:ShowRecipeMenu(owner, recipeInfo, recipeLevel, count)
-    MenuUtil.CreateContextMenu(owner, function(_, rootDescription)
-        rootDescription:SetTag("MENU_GRYPHONCRAFT_ADD_TO_ORDER")
-        rootDescription:CreateTitle(format(L["ORDER_ADD_TITLE"], count, recipeInfo.name))
+    ns.Menu.Open(owner, function(root)
+        root:AddTitle(format(L["ORDER_ADD_TITLE"], count, recipeInfo.name))
         for _, order in ipairs(Orders:GetOpenOrders()) do
-            rootDescription:CreateButton(Orders:GetTitle(order), function()
+            root:AddButton(Orders:GetTitle(order), function()
                 AddRecipeToOrder(order, recipeInfo, recipeLevel, count)
             end)
         end
-        rootDescription:CreateButton(L["ORDER_NEW_ELLIPSIS"], function()
+        root:AddButton(L["ORDER_NEW_ELLIPSIS"], function()
             ns.modules.OrderDialog:ShowNew(GetTargetName(), function(order)
                 AddRecipeToOrder(order, recipeInfo, recipeLevel, count)
             end)
@@ -159,26 +158,31 @@ local function AddAssignRadios(description, entry)
     end
     local current = Orders:Get(entry.orderID)
     if current and not Orders:IsOpen(current) then
-        description:CreateRadio(Orders:GetTitle(current), IsSelected, Select, current.id)
+        description:AddButton(Orders:GetTitle(current), function()
+            Select(current.id)
+        end):SetRadio(IsSelected(current.id))
     end
     for _, order in ipairs(Orders:GetOpenOrders()) do
-        description:CreateRadio(Orders:GetTitle(order), IsSelected, Select, order.id)
+        description:AddButton(Orders:GetTitle(order), function()
+            Select(order.id)
+        end):SetRadio(IsSelected(order.id))
     end
-    description:CreateRadio(L["ORDER_NONE"], IsSelected, Select, 0)
+    description:AddButton(L["ORDER_NONE"], function()
+        Select(0)
+    end):SetRadio(IsSelected(0))
 end
 
 -- Right-click on a log entry: a new order from a trade, or the order the entry counts for.
 function OrdersFrame:ShowEntryMenu(owner, entry)
-    MenuUtil.CreateContextMenu(owner, function(_, rootDescription)
-        rootDescription:SetTag("MENU_GRYPHONCRAFT_LOG_ENTRY")
+    ns.Menu.Open(owner, function(root)
         if entry.kind == CraftLog.KIND_TRADE and entry.partner then
-            rootDescription:CreateButton(format(L["ORDER_NEW_FOR"], entry.partner), function()
+            root:AddButton(format(L["ORDER_NEW_FOR"], entry.partner), function()
                 ns.modules.OrderDialog:ShowNew(entry.partner, function(order)
                     Orders:Assign(entry, order)
                 end)
             end)
         end
-        AddAssignRadios(rootDescription:CreateButton(L["ORDER_ASSIGN"]), entry)
+        AddAssignRadios(root:AddSubmenu(L["ORDER_ASSIGN"]), entry)
     end)
 end
 
@@ -222,33 +226,40 @@ end
 -- logged for (the partner's orders first, others in a submenu).
 function OrdersFrame:ShowTradeMenu(owner)
     local partner = ns.modules.TradeLog:GetPartner()
-    MenuUtil.CreateContextMenu(owner, function(_, rootDescription)
-        rootDescription:SetTag("MENU_GRYPHONCRAFT_TRADE_ORDER")
-        rootDescription:CreateButton(partner and format(L["ORDER_NEW_FOR"], partner) or L["ORDER_NEW_ELLIPSIS"],
+    ns.Menu.Open(owner, function(root)
+        root:AddButton(partner and format(L["ORDER_NEW_FOR"], partner) or L["ORDER_NEW_ELLIPSIS"],
             function()
                 ns.modules.OrderDialog:ShowNew(partner, function(order)
                     ns.modules.TradeLog:SetChosenOrder(order.id)
                 end)
             end)
-        rootDescription:CreateDivider()
-        rootDescription:CreateTitle(L["ORDER_TRADE_FOR"])
+        root:AddDivider()
+        root:AddTitle(L["ORDER_TRADE_FOR"])
         local function IsSelected(value)
             return GetTradeChoice() == value
         end
-        rootDescription:CreateRadio(FormatAutomatic(partner), IsSelected, SetTradeChoice, TRADE_AUTO)
+        root:AddButton(FormatAutomatic(partner), function()
+            SetTradeChoice(TRADE_AUTO)
+        end):SetRadio(IsSelected(TRADE_AUTO))
         local own = {}
         for _, order in ipairs(partner and Orders:GetOpenOrders(partner) or {}) do
             own[order.id] = true
-            rootDescription:CreateRadio(Orders:GetTitle(order), IsSelected, SetTradeChoice, order.id)
+            root:AddButton(Orders:GetTitle(order), function()
+                SetTradeChoice(order.id)
+            end):SetRadio(IsSelected(order.id))
         end
         local others
         for _, order in ipairs(Orders:GetOpenOrders()) do
             if not own[order.id] then
-                others = others or rootDescription:CreateButton(L["ORDER_OTHER_ORDERS"])
-                others:CreateRadio(Orders:GetTitle(order), IsSelected, SetTradeChoice, order.id)
+                others = others or root:AddSubmenu(L["ORDER_OTHER_ORDERS"])
+                others:AddButton(Orders:GetTitle(order), function()
+                    SetTradeChoice(order.id)
+                end):SetRadio(IsSelected(order.id))
             end
         end
-        rootDescription:CreateRadio(L["ORDER_NONE"], IsSelected, SetTradeChoice, TRADE_NONE)
+        root:AddButton(L["ORDER_NONE"], function()
+            SetTradeChoice(TRADE_NONE)
+        end):SetRadio(IsSelected(TRADE_NONE))
     end)
 end
 
@@ -275,49 +286,47 @@ end
 
 -- "Add to shopping list", disabled when nothing is left to craft.
 local function AddShoppingListButton(description, order, recipe, remaining)
-    local button = description:CreateButton(format(L["ORDER_TO_SHOPPING_LIST"], remaining), function()
+    local button = description:AddButton(format(L["ORDER_TO_SHOPPING_LIST"], remaining), function()
         AddToShoppingList(order, recipe)
     end)
     button:SetEnabled(remaining > 0)
 end
 
 local function ShowOrderMenu(owner, order)
-    MenuUtil.CreateContextMenu(owner, function(_, rootDescription)
-        rootDescription:SetTag("MENU_GRYPHONCRAFT_ORDER")
-        rootDescription:CreateTitle(Orders:GetTitle(order))
+    ns.Menu.Open(owner, function(root)
+        root:AddTitle(Orders:GetTitle(order))
         local remaining = 0
         for _, recipe in ipairs(order.recipes) do
             remaining = remaining + GetRemaining(order, recipe)
         end
-        AddShoppingListButton(rootDescription, order, nil, remaining)
-        rootDescription:CreateButton(L["ORDER_EDIT_ELLIPSIS"], function()
+        AddShoppingListButton(root, order, nil, remaining)
+        root:AddButton(L["ORDER_EDIT_ELLIPSIS"], function()
             ns.modules.OrderDialog:ShowEdit(order)
         end)
         if order.status == Orders.STATUS_OPEN then
-            rootDescription:CreateButton(L["ORDER_MARK_DONE"], function()
+            root:AddButton(L["ORDER_MARK_DONE"], function()
                 Orders:SetStatus(order, Orders.STATUS_DONE)
             end)
-            rootDescription:CreateButton(L["ORDER_CANCEL"], function()
+            root:AddButton(L["ORDER_CANCEL"], function()
                 Orders:SetStatus(order, Orders.STATUS_CANCELLED)
             end)
         else
-            rootDescription:CreateButton(L["ORDER_REOPEN"], function()
+            root:AddButton(L["ORDER_REOPEN"], function()
                 Orders:SetStatus(order, Orders.STATUS_OPEN)
             end)
         end
-        rootDescription:CreateDivider()
-        rootDescription:CreateButton(L["ORDER_DELETE"], function()
+        root:AddDivider()
+        root:AddButton(L["ORDER_DELETE"], function()
             Orders:Delete(order)
         end)
     end)
 end
 
 local function ShowRecipeRowMenu(owner, order, recipe)
-    MenuUtil.CreateContextMenu(owner, function(_, rootDescription)
-        rootDescription:SetTag("MENU_GRYPHONCRAFT_ORDER_RECIPE")
-        rootDescription:CreateTitle(recipe.name or "?")
-        AddShoppingListButton(rootDescription, order, recipe, GetRemaining(order, recipe))
-        rootDescription:CreateButton(L["ORDER_REMOVE_RECIPE"], function()
+    ns.Menu.Open(owner, function(root)
+        root:AddTitle(recipe.name or "?")
+        AddShoppingListButton(root, order, recipe, GetRemaining(order, recipe))
+        root:AddButton(L["ORDER_REMOVE_RECIPE"], function()
             Orders:RemoveRecipe(order, recipe)
         end)
     end)
@@ -640,7 +649,7 @@ function OrdersFrame:SetQuery(query)
 end
 
 -- Filter menu of the log page while the orders view is shown.
-function OrdersFrame:SetupFilterMenu(rootDescription)
+function OrdersFrame:SetupFilterMenu(root)
     local function IsSelected(status)
         return filter.status == status
     end
@@ -648,14 +657,14 @@ function OrdersFrame:SetupFilterMenu(rootDescription)
         filter.status = status
         Refresh()
     end
-    local submenu = rootDescription:CreateButton(L["ORDER_FILTER_STATUS"])
-    submenu:CreateRadio(L["CRAFT_LOG_ALL"], function()
-        return filter.status == nil
-    end, function()
+    local submenu = root:AddSubmenu(L["ORDER_FILTER_STATUS"])
+    submenu:AddButton(L["CRAFT_LOG_ALL"], function()
         Select(nil)
-    end)
+    end):SetRadio(filter.status == nil)
     for _, status in ipairs(STATUSES) do
-        submenu:CreateRadio(FormatStatus(status), IsSelected, Select, status)
+        submenu:AddButton(FormatStatus(status), function()
+            Select(status)
+        end):SetRadio(IsSelected(status))
     end
 end
 
